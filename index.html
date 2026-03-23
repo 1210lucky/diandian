@@ -61,20 +61,20 @@ html,body{height:100%;font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFon
 .wq-arrow{color:#ccc;font-size:13px;flex-shrink:0;margin-top:2px;}
 
 /* 场景卡片横向 */
-.vibe-scroll{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin-top:12px;}
+.vibe-scroll{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin-top:12px;}
 .vibe-scroll::-webkit-scrollbar{display:none;}
-.vibe-card{min-width:210px;max-width:210px;border-radius:16px;overflow:hidden;cursor:pointer;flex-shrink:0;scroll-snap-align:start;box-shadow:0 4px 16px rgba(0,0,0,.1);transition:transform .25s,box-shadow .25s;background:#fff;}
+.vibe-card{min-width:250px;max-width:250px;border-radius:18px;overflow:hidden;cursor:pointer;flex-shrink:0;scroll-snap-align:start;box-shadow:0 6px 20px rgba(0,0,0,.12);transition:transform .25s,box-shadow .25s;background:#fff;}
 .vibe-card:active{transform:scale(.97);}
-.vibe-card.selected{box-shadow:0 0 0 2.5px #43b883,0 4px 16px rgba(67,184,131,.2);}
+.vibe-card.selected{box-shadow:0 0 0 2.5px #43b883,0 6px 20px rgba(67,184,131,.25);}
 .vibe-card.dimmed{opacity:.4;pointer-events:none;}
-.vibe-img-wrap{position:relative;height:148px;overflow:hidden;display:flex;align-items:center;justify-content:center;}
-.vibe-img-wrap .grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.0) 0%,rgba(0,0,0,.45) 100%);}
-.vibe-img-wrap .vibe-label{position:absolute;bottom:10px;left:12px;right:12px;color:#fff;}
-.vibe-img-wrap .vibe-label .vt{font-size:14px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.3);}
-.vibe-icon{font-size:42px;position:relative;z-index:1;filter:drop-shadow(0 2px 8px rgba(0,0,0,.1));}
-.vibe-body{padding:10px 12px 12px;}
-.vibe-desc{font-size:12px;color:#888;line-height:1.5;}
-.vibe-notes{font-size:11px;color:#ccc;margin-top:4px;}
+.vibe-img-wrap{position:relative;height:200px;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.vibe-img-wrap .grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.0) 30%,rgba(0,0,0,.55) 100%);}
+.vibe-img-wrap .vibe-label{position:absolute;bottom:12px;left:14px;right:14px;color:#fff;}
+.vibe-img-wrap .vibe-label .vt{font-size:16px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.4);}
+.vibe-icon{font-size:48px;position:relative;z-index:1;filter:drop-shadow(0 2px 8px rgba(0,0,0,.1));}
+.vibe-body{padding:11px 14px 13px;}
+.vibe-desc{font-size:13px;color:#666;line-height:1.55;}
+.vibe-notes{font-size:11px;color:#bbb;margin-top:5px;}
 
 /* chip 选项 */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
@@ -393,19 +393,19 @@ const PROFILE = {
 /* ===================== 场景卡片（方案B） ===================== */
 const VIBES = {
   '冬季护肤保湿': [
-    { title:'早上化妆总卡粉', desc:'底妆怎么都不服帖，起皮搓泥好尴尬', notes:'3.8w', icon:'💄', gradient:'linear-gradient(135deg,#fce4ec,#f48fb1)', tier:'mid' },
-    { title:'暖气房脸紧绷', desc:'坐了一整天，下午脸干到发疼想敷面膜', notes:'2.6w', icon:'🏠', gradient:'linear-gradient(135deg,#fff3e0,#ffcc80)', tier:'mid' },
-    { title:'换季又红又痒', desc:'一到换季皮肤就闹脾气，什么都不敢涂', notes:'1.2w', icon:'🌡️', gradient:'linear-gradient(135deg,#ffebee,#ef9a9a)', tier:'high' }
+    { title:'早上化妆总卡粉', desc:'底妆怎么都不服帖，起皮搓泥好尴尬', notes:'3.8w', icon:'💄', gradient:'linear-gradient(135deg,#fce4ec,#f48fb1)', tier:'mid', img:'http://ros-cn-sh-prod.devops.xiaohongshu.com/codewiz/codewiz-image/68b7ce86-7beb-4327-b1af-4787941c3e3a.png?AWSAccessKeyId=3tHokX1P9HAYoBNyRoL8VUZF588sXh2l&Expires=2089642552&Signature=sbSaTWiw0lrWz2aw5lSTepvmdn8%3D' },
+    { title:'暖气房脸紧绷', desc:'坐了一整天，下午脸干到发疼想敷面膜', notes:'2.6w', icon:'🏠', gradient:'linear-gradient(135deg,#fff3e0,#ffcc80)', tier:'mid', img:'http://ros-cn-sh-prod.devops.xiaohongshu.com/codewiz/codewiz-image/ac2cc528-56ea-4017-b48e-101b283e2e6f.png?AWSAccessKeyId=3tHokX1P9HAYoBNyRoL8VUZF588sXh2l&Expires=2089642553&Signature=%2F63bgN8MmtBQ3uoGAGisMZpkpHQ%3D' },
+    { title:'换季又红又痒', desc:'一到换季皮肤就闹脾气，什么都不敢涂', notes:'1.2w', icon:'🌡️', gradient:'linear-gradient(135deg,#ffebee,#ef9a9a)', tier:'high', img:'http://ros-cn-sh-prod.devops.xiaohongshu.com/codewiz/codewiz-image/0ee8e294-86ba-40c4-b7c7-dc886a9c040d.png?AWSAccessKeyId=3tHokX1P9HAYoBNyRoL8VUZF588sXh2l&Expires=2089642553&Signature=GTSvV%2Bc%2FLo%2BuCov4iF60mJbrUpI%3D' }
   ],
   '居家香氛日用': [
-    { title:'下班回家想放松', desc:'工作一天太累了，想让家里暖暖香香的', notes:'2.9w', icon:'🛋️', gradient:'linear-gradient(135deg,#f3e5f5,#ce93d8)', tier:'mid' },
-    { title:'睡前想安静下来', desc:'脑子停不下来，想让卧室充满助眠的味道', notes:'1.7w', icon:'🌙', gradient:'linear-gradient(135deg,#e8eaf6,#9fa8da)', tier:'low' },
-    { title:'朋友来家里做客', desc:'想让家里闻起来高级，给朋友留个好印象', notes:'8.5k', icon:'✨', gradient:'linear-gradient(135deg,#fff8e1,#ffe082)', tier:'high' }
+    { title:'下班回家想放松', desc:'工作一天太累了，想让家里暖暖香香的', notes:'2.9w', icon:'🛋️', gradient:'linear-gradient(135deg,#f3e5f5,#ce93d8)', tier:'mid', img:'http://ros-cn-sh-prod.devops.xiaohongshu.com/codewiz/codewiz-image/f25b42e6-5563-41d4-a501-a39ff2107c92.png?AWSAccessKeyId=3tHokX1P9HAYoBNyRoL8VUZF588sXh2l&Expires=2089642701&Signature=AFtK7oJuTJP%2B81UCMj%2FOdgLnPM8%3D' },
+    { title:'睡前想安静下来', desc:'脑子停不下来，想让卧室充满助眠的味道', notes:'1.7w', icon:'🌙', gradient:'linear-gradient(135deg,#e8eaf6,#9fa8da)', tier:'low', img:'http://ros-cn-sh-prod.devops.xiaohongshu.com/codewiz/codewiz-image/64b4f40b-f450-4eb7-ae93-e927f09a6abb.png?AWSAccessKeyId=3tHokX1P9HAYoBNyRoL8VUZF588sXh2l&Expires=2089642702&Signature=HmuxwzS4jTql7afZrDzIyx%2BeKIg%3D' },
+    { title:'朋友来家里做客', desc:'想让家里闻起来高级，给朋友留个好印象', notes:'8.5k', icon:'✨', gradient:'linear-gradient(135deg,#fff8e1,#ffe082)', tier:'high', img:'http://ros-cn-sh-prod.devops.xiaohongshu.com/codewiz/codewiz-image/685e7598-1114-405f-bde1-9bfae1fed1df.png?AWSAccessKeyId=3tHokX1P9HAYoBNyRoL8VUZF588sXh2l&Expires=2089642702&Signature=OM6MRpIhKUfa3loYvtfg%2FoBD2OA%3D' }
   ],
   '洗护发质修复': [
-    { title:'烫染完头发像稻草', desc:'漂染之后毛躁打结，梳头都心疼', notes:'3.1w', icon:'💇‍♀️', gradient:'linear-gradient(135deg,#fff8e1,#ffecb3)', tier:'mid' },
-    { title:'头皮出油发尾干', desc:'洗完第二天就塌，但发尾又干枯分叉', notes:'2.3w', icon:'💆‍♀️', gradient:'linear-gradient(135deg,#e0f2f1,#80cbc4)', tier:'low' },
-    { title:'重要场合想要完美发型', desc:'约会面试前想要头发柔顺有光泽', notes:'9.6k', icon:'💅', gradient:'linear-gradient(135deg,#fce4ec,#f8bbd0)', tier:'high' }
+    { title:'烫染完头发像稻草', desc:'漂染之后毛躁打结，梳头都心疼', notes:'3.1w', icon:'💇‍♀️', gradient:'linear-gradient(135deg,#fff8e1,#ffecb3)', tier:'mid', img:'http://ros-cn-sh-prod.devops.xiaohongshu.com/codewiz/codewiz-image/2974e40a-e9e2-4d8a-a7d8-103bb46f234f.png?AWSAccessKeyId=3tHokX1P9HAYoBNyRoL8VUZF588sXh2l&Expires=2089642763&Signature=CLQab%2BHJrHVSvI%2FFZr%2FuggURbjY%3D' },
+    { title:'头皮出油发尾干', desc:'洗完第二天就塌，但发尾又干枯分叉', notes:'2.3w', icon:'💆‍♀️', gradient:'linear-gradient(135deg,#e0f2f1,#80cbc4)', tier:'low', img:'http://ros-cn-sh-prod.devops.xiaohongshu.com/codewiz/codewiz-image/eb828951-960d-406a-8040-6b2d18ed172c.png?AWSAccessKeyId=3tHokX1P9HAYoBNyRoL8VUZF588sXh2l&Expires=2089642763&Signature=DF8VE%2Fh8AusTqC9VVABEECB1DK0%3D' },
+    { title:'重要场合想要完美发型', desc:'约会面试前想要头发柔顺有光泽', notes:'9.6k', icon:'💅', gradient:'linear-gradient(135deg,#fce4ec,#f8bbd0)', tier:'high', img:'http://ros-cn-sh-prod.devops.xiaohongshu.com/codewiz/codewiz-image/a75dabe2-6787-472f-9cd7-caf4f4b68512.png?AWSAccessKeyId=3tHokX1P9HAYoBNyRoL8VUZF588sXh2l&Expires=2089642764&Signature=uqKZcaj63QfkjwUcGtgfKHHPFM4%3D' }
   ]
 };
 
@@ -809,9 +809,12 @@ function showVibes(){
   const scroll=mk('div','vibe-scroll');
   vibes.forEach((v,i)=>{
     const card=mk('div','vibe-card');
+    const vibeImgContent = v.img
+      ? `<img src="${v.img}" alt="" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" onerror="this.style.display='none'">`
+      : `<span class="vibe-icon">${v.icon}</span>`;
     card.innerHTML=`
       <div class="vibe-img-wrap" style="background:${v.gradient}">
-        <span class="vibe-icon">${v.icon}</span>
+        ${vibeImgContent}
         <div class="grad"></div>
         <div class="vibe-label"><span class="vt">${v.title}</span></div>
       </div>
