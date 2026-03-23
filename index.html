@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>点点 - 小红书AI购物助手</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;font-family:'Noto Sans SC',-apple-system,BlinkMacSystemFont,sans-serif;background:#f0f0f0;overflow:hidden;}
+.phone{width:393px;height:852px;margin:20px auto;background:#fafafa;border-radius:44px;box-shadow:0 24px 60px rgba(0,0,0,.2),0 0 0 2px #1a1a1a;position:relative;overflow:hidden;display:flex;flex-direction:column;}
+@media(max-width:440px){.phone{width:100%;height:100%;margin:0;border-radius:0;box-shadow:none;}}
+.status-bar{height:54px;padding:14px 28px 0;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+.status-bar .time{font-size:16px;font-weight:600;}
+.status-bar .icons{display:flex;gap:6px;align-items:center;}
+.nav{height:52px;padding:0 16px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.nav .av{width:36px;height:36px;border-radius:50%;overflow:hidden;border:1.5px solid #f0f0f0;flex-shrink:0;}
+.nav .av img{width:100%;height:100%;object-fit:cover;}
+.nav .bot-name{font-size:16px;font-weight:600;color:#222;}
+.nav .bot-sub{font-size:11px;color:#999;display:flex;align-items:center;gap:4px;}
+.dot-green{width:6px;height:6px;border-radius:50%;background:#34c759;display:inline-block;}
+.chat{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px;-webkit-overflow-scrolling:touch;}
+.chat::-webkit-scrollbar{display:none;}
+.row{display:flex;margin-bottom:12px;animation:fadeUp .35s cubic-bezier(.22,1,.36,1);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.row.user{justify-content:flex-end;}
+.row.bot{justify-content:flex-start;}
+.row .av2{width:32px;height:32px;border-radius:50%;overflow:hidden;flex-shrink:0;margin-right:8px;margin-top:2px;}
+.row .av2 img{width:100%;height:100%;object-fit:cover;}
+.row.user .av2{display:none;}
+.row.bot.cont .av2{visibility:hidden;}
+.row.bot.cont{margin-top:-4px;}
+.mcont{max-width:86%;}
+.bubble{padding:12px 16px;border-radius:18px;font-size:15px;line-height:1.65;color:#333;word-break:break-word;}
+.row.bot .bubble{background:#fff;border-radius:4px 18px 18px 18px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.row.user .bubble{background:linear-gradient(135deg,#43b883,#6dd5a0);color:#fff;border-radius:18px 4px 18px 18px;}
+.typing{display:flex;align-items:center;gap:4px;padding:14px 18px;}
+.typing .d{width:7px;height:7px;background:#ddd;border-radius:50%;animation:bounce 1.4s ease-in-out infinite;}
+.typing .d:nth-child(2){animation-delay:.2s;}
+.typing .d:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);background:#ddd;}30%{transform:translateY(-6px);background:#43b883;}}
+
+/* loading 气泡收起动画 */
+.loading-row{overflow:hidden;transition:max-height .5s cubic-bezier(.4,0,.2,1),opacity .4s,margin .4s;}
+.loading-row.collapse{max-height:0!important;opacity:0;margin:0;}
+
+/* 小红书画像扫描 */
+.scan-item{display:flex;align-items:center;gap:8px;font-size:13px;color:#888;padding:4px 0;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s;}
+.scan-item.show{opacity:1;transform:translateY(0);}
+.scan-done{font-size:12px;color:#34c759;margin-top:8px;display:flex;align-items:center;gap:4px;opacity:0;transition:opacity .3s;}
+.scan-done.show{opacity:1;}
+
+/* 欢迎 query */
+.wq-list{padding:8px 0 0 40px;transition:opacity .3s,max-height .4s;overflow:hidden;}
+.wq-list.hiding{opacity:0;max-height:0!important;margin:0;padding:0;}
+.wq{display:flex;align-items:flex-start;gap:8px;padding:10px 0;cursor:pointer;border-bottom:1px solid #f5f5f5;}
+.wq:last-child{border:none;}
+.wq:hover .wq-text{color:#43b883;}
+.wq-text{font-size:15px;color:#333;flex:1;transition:color .2s;}
+.wq-sub{font-size:11px;color:#ccc;margin-top:2px;}
+.wq-arrow{color:#ccc;font-size:13px;flex-shrink:0;margin-top:2px;}
+
+/* 场景卡片横向 */
+.vibe-scroll{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin-top:12px;}
+.vibe-scroll::-webkit-scrollbar{display:none;}
+.vibe-card{min-width:210px;max-width:210px;border-radius:16px;overflow:hidden;cursor:pointer;flex-shrink:0;scroll-snap-align:start;box-shadow:0 4px 16px rgba(0,0,0,.1);transition:transform .25s,box-shadow .25s;background:#fff;}
+.vibe-card:active{transform:scale(.97);}
+.vibe-card.selected{box-shadow:0 0 0 2.5px #43b883,0 4px 16px rgba(67,184,131,.2);}
+.vibe-card.dimmed{opacity:.4;pointer-events:none;}
+.vibe-img-wrap{position:relative;height:148px;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.vibe-img-wrap .grad{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.0) 0%,rgba(0,0,0,.45) 100%);}
+.vibe-img-wrap .vibe-label{position:absolute;bottom:10px;left:12px;right:12px;color:#fff;}
+.vibe-img-wrap .vibe-label .vt{font-size:14px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.3);}
+.vibe-icon{font-size:42px;position:relative;z-index:1;filter:drop-shadow(0 2px 8px rgba(0,0,0,.1));}
+.vibe-body{padding:10px 12px 12px;}
+.vibe-desc{font-size:12px;color:#888;line-height:1.5;}
+.vibe-notes{font-size:11px;color:#ccc;margin-top:4px;}
+
+/* chip 选项 */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.chip{padding:7px 14px;border-radius:20px;border:1.5px solid #eee;background:#fff;font-size:12px;color:#444;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.chip:hover{border-color:#c8f0dc;color:#43b883;}
+.chip:active{transform:scale(.95);}
+.chip.selected{border-color:#43b883;background:#43b883;color:#fff;}
+
+/* 需求面板 */
+.trait-panel{background:#fff;border-radius:16px;padding:16px;margin-top:12px;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.trait-section{margin-bottom:14px;}
+.trait-section:last-of-type{margin-bottom:10px;}
+.trait-dim-title{font-size:13px;font-weight:600;color:#333;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.trait-dim-title .dim-dot{width:4px;height:14px;border-radius:2px;background:#43b883;flex-shrink:0;}
+.trait-extra{margin-top:12px;border-top:1px solid #f5f5f5;padding-top:12px;}
+.trait-extra-label{font-size:12px;color:#999;margin-bottom:8px;}
+.trait-input{width:100%;border:1.5px solid #eee;border-radius:12px;padding:10px 12px;font-size:13px;color:#333;font-family:inherit;outline:none;resize:none;min-height:56px;transition:border-color .2s;background:#fafafa;}
+.trait-input:focus{border-color:#43b883;background:#fff;}
+.trait-input::placeholder{color:#ccc;}
+.trait-submit{width:100%;margin-top:12px;padding:12px;background:linear-gradient(135deg,#43b883,#6dd5a0);border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .2s;}
+.trait-submit:active{opacity:.85;}
+.trait-submit:disabled{opacity:.5;cursor:not-allowed;}
+
+/* ========== 滑卡系统 ========== */
+.card-stack-wrap{margin-top:12px;}
+.swipe-counter{text-align:center;font-size:12px;color:#bbb;margin-bottom:8px;font-weight:500;letter-spacing:.5px;}
+.card-stack{position:relative;height:380px;user-select:none;-webkit-user-select:none;}
+.swipe-card{position:absolute;top:0;left:0;right:0;bottom:0;transition:all .4s cubic-bezier(.22,1,.36,1);will-change:transform,opacity;perspective:900px;}
+.card-inner{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,0,.2,1);transform-style:preserve-3d;}
+.swipe-card.flipped .card-inner{transform:rotateY(180deg);}
+.swipe-card.exit-left{transform:translateX(-130%) rotate(-15deg)!important;opacity:0!important;pointer-events:none!important;}
+.swipe-card.exit-right{transform:translateX(130%) rotate(15deg)!important;opacity:0!important;pointer-events:none!important;}
+
+/* 滑动指示器 */
+.swipe-card-img-wrap{position:relative;overflow:hidden;height:120px;display:flex;align-items:center;justify-content:center;}
+.swipe-overlay{position:absolute;top:50%;transform:translateY(-50%);font-size:18px;font-weight:700;padding:6px 16px;border-radius:8px;z-index:10;opacity:0;transition:opacity .15s;pointer-events:none;}
+.like-overlay{right:14px;color:#43b883;border:2.5px solid #43b883;background:rgba(255,255,255,.92);}
+.pass-overlay{left:14px;color:#aaa;border:2.5px solid #aaa;background:rgba(255,255,255,.92);}
+
+/* 卡片内容 */
+.swipe-card-rank{position:absolute;top:12px;left:12px;background:rgba(67,184,131,.92);color:#fff;font-size:11px;font-weight:600;padding:4px 10px;border-radius:8px;z-index:5;backdrop-filter:blur(4px);}
+.card-buy-btn{position:absolute;top:12px;right:12px;z-index:6;padding:5px 12px;border-radius:20px;border:none;background:rgba(255,107,53,.92);color:#fff;font-size:11px;font-weight:600;cursor:pointer;backdrop-filter:blur(4px);font-family:inherit;display:flex;align-items:center;gap:4px;transition:all .2s;box-shadow:0 2px 8px rgba(255,107,53,.3);}
+.card-buy-btn:active{transform:scale(.93);opacity:.85;}
+.swipe-card-body{padding:10px 14px 4px;}
+.swipe-card-name{font-size:15px;font-weight:600;color:#222;line-height:1.4;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* 成分标签 */
+.ing-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center;}
+.ing-tag{font-size:10px;padding:2px 8px;border-radius:10px;background:#f0faf5;color:#43b883;border:1px solid #c8f0dc;cursor:pointer;transition:all .2s;line-height:1.4;}
+.ing-tag:hover{background:#c8f0dc;}
+.skin-badge{font-size:10px;padding:2px 8px;border-radius:10px;display:inline-flex;align-items:center;gap:2px;line-height:1.4;}
+.skin-badge.good{background:#e8f5e9;color:#2e7d32;}
+.skin-badge.ok{background:#fff8e1;color:#f57f17;}
+.skin-badge.caution{background:#fce4ec;color:#c62828;}
+
+.swipe-card-quote{margin-top:6px;font-size:12px;color:#888;line-height:1.5;padding:1px 2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-style:italic;}
+.swipe-card-features{display:flex;flex-direction:column;gap:5px;margin-top:8px;padding:0 2px;}
+.swipe-feat{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.45;color:#555;}
+.swipe-feat-icon{font-size:15px;flex-shrink:0;width:20px;text-align:center;line-height:1.2;}
+.swipe-feat-text{flex:1;min-width:0;}
+.swipe-card-meta{display:flex;align-items:center;justify-content:space-between;margin-top:6px;}
+.swipe-card-price{font-size:18px;font-weight:700;color:#43b883;}
+.swipe-card-price .y{font-size:12px;}
+.swipe-card-notes{font-size:11px;color:#ccc;}
+
+/* 社区声音 */
+.swipe-card-voices{padding:4px 14px 2px;border-top:1px solid #f0f0f0;margin-top:4px;}
+.voices-title{font-size:10px;color:#bbb;margin-bottom:4px;letter-spacing:.3px;}
+.voice-item{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+.voice-item:last-child{margin-bottom:0;}
+.voice-av{width:16px;height:16px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:#fff;}
+.voice-content{font-size:11px;color:#777;line-height:1.3;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.voice-content .vname{color:#43b883;font-weight:500;margin-right:3px;}
+.voice-content .vskin{font-size:9px;color:#999;background:#f5f5f5;padding:1px 4px;border-radius:4px;margin-right:3px;}
+
+/* 滑卡按钮 */
+.swipe-actions{display:flex;gap:6px;padding:6px 14px 12px;}
+.swipe-btn{flex:1;padding:10px;border-radius:12px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit;border:none;display:flex;align-items:center;justify-content:center;gap:3px;}
+.pass-btn{background:#f5f5f5;color:#999;}
+.pass-btn:active{background:#eee;}
+.like-btn{background:linear-gradient(135deg,#43b883,#6dd5a0);color:#fff;}
+.like-btn:active{opacity:.85;}
+.detail-toggle{text-align:center;margin:8px 14px 0;padding:10px 0;font-size:13px;font-weight:600;color:#43b883;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;background:#f0faf5;border-radius:10px;border:1.5px solid #c8f0dc;}
+.detail-toggle:active{opacity:.6;transform:scale(.98);}
+
+/* ========== 翻转卡片正面/背面 ========== */
+.swipe-card-front,.swipe-card-back{position:absolute;inset:0;display:flex;flex-direction:column;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.08);overflow:hidden;}
+.swipe-card-front .swipe-card-spacer{flex:1;}
+.swipe-card-front .detail-toggle{flex-shrink:0;}
+.swipe-card-front .swipe-actions{flex-shrink:0;}
+.swipe-card-back{transform:rotateY(180deg);}
+.swipe-card-back .back-section-grow{flex:1;overflow-y:auto;}
+.swipe-card-back .detail-toggle{flex-shrink:0;}
+.swipe-card-back .swipe-actions{flex-shrink:0;}
+
+.back-header{padding:12px 14px 8px;border-bottom:1px solid #f0f0f0;}
+.back-title{font-size:14px;font-weight:600;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.back-section{padding:8px 14px;}
+.back-section-title{font-size:12px;font-weight:600;color:#43b883;margin-bottom:6px;display:flex;align-items:center;gap:4px;}
+.ing-list{display:flex;flex-direction:column;gap:5px;}
+.ing-item{display:flex;align-items:baseline;gap:8px;font-size:12px;}
+.ing-name{color:#333;font-weight:600;white-space:nowrap;min-width:55px;}
+.ing-effect{color:#888;flex:1;}
+.fit-list{display:flex;flex-direction:column;gap:4px;}
+.fit-item{display:flex;align-items:center;gap:6px;font-size:12px;padding:4px 8px;border-radius:8px;}
+.fit-item.highlighted{background:#f0faf5;border:1px solid #c8f0dc;}
+.fit-type{font-weight:600;color:#333;min-width:50px;}
+.fit-good{color:#43b883;}
+.fit-ok{color:#f5a623;}
+.fit-caution{color:#e57373;}
+.fit-note{color:#888;flex:1;}
+.same-skin-reviews{display:flex;flex-direction:column;gap:5px;}
+.ssr-item{font-size:12px;color:#666;line-height:1.4;display:flex;gap:6px;}
+.ssr-user{color:#43b883;font-weight:500;white-space:nowrap;}
+
+/* ========== 对比表格 ========== */
+.compare-panel{background:#fff;border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.compare-title{font-size:14px;font-weight:600;color:#333;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.compare-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px;}
+.compare-table-wrap::-webkit-scrollbar{display:none;}
+.cmp-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;}
+.cmp-tbl th{padding:8px 6px;text-align:center;font-weight:600;color:#333;background:#fafafa;border-bottom:2px solid #e8f8f0;position:sticky;top:0;z-index:2;}
+.cmp-tbl th:first-child{text-align:left;color:#999;font-weight:500;width:52px;min-width:52px;}
+.cmp-tbl th .cmp-hd-price{font-size:11px;color:#43b883;font-weight:700;display:block;margin-top:2px;}
+.cmp-th-link{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:2px;transition:color .2s;cursor:pointer;}
+.cmp-th-link:hover{color:#43b883;}
+.cmp-link-icon{font-size:9px;color:#43b883;opacity:.7;transition:opacity .2s;}
+.cmp-th-link:hover .cmp-link-icon{opacity:1;}
+.cmp-tbl td{padding:8px 6px;text-align:center;border-bottom:1px solid #f5f5f5;vertical-align:top;color:#555;}
+.cmp-tbl td:first-child{text-align:left;font-weight:600;color:#888;font-size:11px;white-space:nowrap;}
+.cmp-tbl tr:last-child td{border-bottom:none;}
+.cmp-tbl .cmp-best-col{background:#f0faf5;}
+.cmp-tbl .cmp-best-th{background:#e8f5e9;color:#2e7d32;}
+.cmp-fit-dot{display:inline-block;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:500;line-height:1.4;}
+.cmp-fit-dot.cmp-good{background:#e8f5e9;color:#2e7d32;}
+.cmp-fit-dot.cmp-ok{background:#fff8e1;color:#f57f17;}
+.cmp-fit-dot.cmp-caution{background:#fce4ec;color:#c62828;}
+.cmp-ing-cell{display:flex;flex-direction:column;gap:2px;align-items:center;}
+.cmp-ing-cell .cmp-ing{font-size:10px;padding:1px 6px;border-radius:6px;background:#f0faf5;color:#43b883;white-space:nowrap;}
+.compare-verdict{margin-top:14px;padding:14px;background:linear-gradient(135deg,#f0faf5,#e8f5e9);border-radius:12px;border:1px solid #c8f0dc;}
+.compare-verdict-title{font-size:13px;font-weight:600;color:#2e7d32;display:flex;align-items:center;gap:5px;}
+.compare-verdict-text{font-size:12px;color:#555;margin-top:6px;line-height:1.6;}
+
+/* 滑卡结果汇总 */
+.liked-list{display:flex;flex-direction:column;gap:8px;margin:10px 0;}
+.liked-mini{display:flex;align-items:center;gap:10px;background:#fff;padding:10px;border-radius:12px;border:1.5px solid #e8f8f0;}
+.liked-mini-icon{width:48px;height:48px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.liked-mini-info{flex:1;min-width:0;}
+.liked-mini-name{font-size:13px;color:#333;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.liked-mini-price{font-size:14px;color:#43b883;font-weight:700;margin-top:2px;}
+.retry-actions{display:flex;gap:8px;margin-top:12px;}
+.retry-btn{flex:1;padding:11px;border-radius:12px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;font-family:inherit;border:1.5px solid #eee;background:#fff;color:#666;text-align:center;}
+.retry-btn:active{transform:scale(.97);}
+.retry-btn.primary{background:linear-gradient(135deg,#43b883,#6dd5a0);color:#fff;border-color:transparent;}
+.market-btn{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;padding:13px;background:linear-gradient(135deg,#43b883,#6dd5a0);border-radius:14px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s;}
+.market-btn:active{opacity:.85;}
+
+/* input bar */
+.input-bar{padding:8px 12px 0;background:#fafafa;flex-shrink:0;}
+.input-inner{display:flex;align-items:center;gap:10px;background:#f0f0f0;border-radius:24px;padding:6px 8px 6px 16px;}
+.voice-btn,.cam-btn{width:36px;height:36px;border:none;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#999;flex-shrink:0;}
+.input-inner input{flex:1;border:none;background:transparent;font-size:15px;outline:none;color:#333;font-family:inherit;}
+.input-inner input::placeholder{color:#bbb;}
+.send-btn{width:36px;height:36px;border:none;background:linear-gradient(135deg,#43b883,#6dd5a0);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;opacity:0;transform:scale(.8);transition:all .2s;}
+.send-btn.on{opacity:1;transform:scale(1);}
+.send-btn svg{width:18px;height:18px;color:#fff;}
+.disclaimer{text-align:center;font-size:11px;color:#ccc;padding:6px 0 8px;}
+.home-ind{height:22px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.home-ind .bar{width:134px;height:5px;background:#1a1a1a;border-radius:100px;}
+
+/* Feed 市集 */
+.feed-page{position:absolute;inset:0;background:#fafafa;z-index:100;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.22,1,.36,1);}
+.feed-page.open{transform:translateX(0);}
+.feed-hd{padding:54px 16px 0;flex-shrink:0;}
+.feed-hd-inner{height:48px;display:flex;align-items:center;gap:12px;}
+.back-btn{width:32px;height:32px;border:none;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.feed-title{font-size:17px;font-weight:600;color:#222;flex:1;}
+.feed-tabs{display:flex;padding:0 16px;border-bottom:1px solid #f0f0f0;flex-shrink:0;}
+.feed-tab{padding:10px 14px;font-size:14px;color:#999;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;font-weight:500;}
+.feed-tab.active{color:#222;border-bottom-color:#43b883;font-weight:600;}
+.feed-grid{flex:1;overflow-y:auto;padding:12px;-webkit-overflow-scrolling:touch;}
+.feed-grid::-webkit-scrollbar{display:none;}
+.waterfall{column-count:2;column-gap:10px;}
+.feed-item{break-inside:avoid;margin-bottom:10px;border-radius:12px;background:#fff;overflow:hidden;cursor:pointer;}
+.feed-item-img{width:100%;display:flex;align-items:center;justify-content:center;font-size:32px;}
+.feed-item-body{padding:8px 10px 10px;}
+.feed-item-name{font-size:13px;color:#333;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.feed-item-price{font-size:15px;font-weight:700;color:#43b883;margin-top:5px;}
+.feed-item-price .y{font-size:11px;}
+.feed-item-acts{display:flex;align-items:center;gap:6px;margin-top:6px;}
+.feed-act{font-size:12px;padding:4px 8px;border-radius:10px;border:1px solid #f0f0f0;cursor:pointer;transition:all .2s;background:#fff;}
+.feed-act.liked-act{border-color:#43b883;color:#43b883;}
+.feed-act.cmp-act{border-color:#6c9fdf;color:#6c9fdf;}
+.feed-act.cmp-act.active{background:#6c9fdf;color:#fff;border-color:#6c9fdf;}
+.feed-act.buy-act{background:#43b883;color:#fff;border-color:#43b883;}
+.feed-act:active{transform:scale(.92);}
+
+/* 市集悬浮对比栏 */
+.feed-cmp-bar{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;padding:10px 16px;display:flex;align-items:center;gap:10px;z-index:150;box-shadow:0 -4px 16px rgba(0,0,0,.08);transform:translateY(100%);transition:transform .3s cubic-bezier(.22,1,.36,1);}
+.feed-cmp-bar.show{transform:translateY(0);}
+.feed-cmp-avatars{display:flex;gap:0;flex-shrink:0;}
+.feed-cmp-av{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;margin-left:-6px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.1);}
+.feed-cmp-av:first-child{margin-left:0;}
+.feed-cmp-text{flex:1;font-size:13px;color:#666;}
+.feed-cmp-text b{color:#333;}
+.feed-cmp-go{padding:8px 18px;background:linear-gradient(135deg,#6c9fdf,#88b5e8);border:none;border-radius:20px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;flex-shrink:0;transition:opacity .2s;}
+.feed-cmp-go:active{opacity:.8;}
+
+/* 对比弹窗 */
+.cmp-modal{position:absolute;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;}
+.cmp-modal.show{display:flex;}
+.cmp-modal-body{width:100%;max-height:80%;background:#fff;border-radius:20px 20px 0 0;overflow-y:auto;padding:20px 16px 30px;animation:slideUp .35s cubic-bezier(.22,1,.36,1);}
+@keyframes slideUp{from{transform:translateY(40%);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.cmp-modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.cmp-modal-title{font-size:16px;font-weight:600;color:#333;}
+.cmp-modal-close{width:28px;height:28px;border:none;background:#f0f0f0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#999;}
+
+/* 产品真实图片 */
+.swipe-card-img-wrap img.prod-img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;z-index:2;padding:10px;background:inherit;border-radius:inherit;}
+.feed-item-img img.prod-img{width:100%;height:100%;object-fit:contain;padding:8px;}
+.liked-mini-icon img.prod-img{width:100%;height:100%;object-fit:contain;border-radius:6px;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <div class="icons">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M1 13h2V7H1v6zm4 2h2V5H5v10zm4-6v8h2V9H9zm4-4v12h2V5h-2zm4-4v16h2V1h-2z"/></svg>
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M9 2C5.5 2 2.5 3.8 1 6.5l1.3 1C3.5 5.2 6 3.5 9 3.5s5.5 1.7 6.7 4l1.3-1C15.5 3.8 12.5 2 9 2zm0 4C7 6 5.2 7 4 8.5l1.3 1C6.2 8.2 7.5 7.5 9 7.5s2.8.7 3.7 2l1.3-1C12.8 7 11 6 9 6zm0 4c-1.1 0-2 .5-2.7 1.5L9 14l2.7-2.5C11 10.5 10.1 10 9 10z"/></svg>
+      <svg width="24" height="14" viewBox="0 0 24 14" fill="currentColor"><rect x="0" y="1" width="20" height="12" rx="2.5" stroke="currentColor" fill="none" stroke-width="1.2"/><rect x="2" y="3" width="16" height="8" rx="1"/><path d="M21 5v4a2 2 0 0 0 0-4z"/></svg>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="av"><img id="botAv" src="" alt=""></div>
+    <div style="flex:1">
+      <div class="bot-name">点点</div>
+      <div class="bot-sub"><span class="dot-green"></span>小红书AI · 已连接你的账号</div>
+    </div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="input-bar">
+    <div class="input-inner">
+      <button class="voice-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+      <input type="text" id="msgInput" placeholder="给点点发消息..." oninput="toggleSend()" onkeydown="handleKey(event)">
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
+      <button class="cam-btn" id="camBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+    </div>
+    <div class="disclaimer">内容由 AI 生成 &nbsp;·&nbsp; <span style="color:#34c759;font-weight:500">⬤ 演示模式</span> <span id="tkCount" style="color:#bbb;margin-left:5px"></span></div>
+  </div>
+  <div class="home-ind"><div class="bar"></div></div>
+
+  <!-- 市集 -->
+  <div class="feed-page" id="feedPage">
+    <div class="feed-hd">
+      <div class="feed-hd-inner">
+        <button class="back-btn" onclick="closeFeed()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <div class="feed-title">小红书市集 · 选品比较</div>
+      </div>
+    </div>
+    <div class="feed-tabs">
+      <div class="feed-tab active">精选</div>
+      <div class="feed-tab">热销</div>
+      <div class="feed-tab">好评</div>
+      <div class="feed-tab">价格</div>
+    </div>
+    <div class="feed-grid"><div class="waterfall" id="waterfall"></div></div>
+    <div class="feed-cmp-bar" id="feedCmpBar">
+      <div class="feed-cmp-avatars" id="feedCmpAvatars"></div>
+      <div class="feed-cmp-text">已选 <b id="feedCmpCount">0</b> 款对比</div>
+      <button class="feed-cmp-go" onclick="showFeedCompare()">开始对比</button>
+    </div>
+    <div class="cmp-modal" id="cmpModal">
+      <div class="cmp-modal-body">
+        <div class="cmp-modal-hd">
+          <div class="cmp-modal-title">📊 产品对比</div>
+          <button class="cmp-modal-close" onclick="closeCmpModal()">✕</button>
+        </div>
+        <div id="cmpModalContent"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== 常量 ===================== */
+const BOT_AV = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2343b883'/%3E%3Cstop offset='100%25' stop-color='%236dd5a0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='50' fill='url(%23g)'/%3E%3Ctext x='50' y='62' text-anchor='middle' fill='white' font-size='36' font-weight='bold'%3E%E7%82%B9%3C/text%3E%3C/svg%3E";
+document.getElementById('botAv').src = BOT_AV;
+
+const API = {
+  url: '',   // 离线演示模式，无需 API
+  token: '',
+  model: 'deepseek-v3.2'
+};
+const OFFLINE_MODE = true; // 离线演示模式：true = 纯本地运行，无需任何后端
+
+/* ===================== 用户画像 ===================== */
+const PROFILE = {
+  '冬季护肤保湿': [
+    { icon:'📌', text:'收藏了 5 篇「冬季护肤」「保湿面霜测评」笔记' },
+    { icon:'🔍', text:'搜索过「干皮救星」「冬天脸起皮怎么办」' },
+    { icon:'👀', text:'关注的 @成分党小课堂 在推保湿精华合集' }
+  ],
+  '居家香氛日用': [
+    { icon:'📌', text:'收藏了「提升幸福感的家居好物」合集' },
+    { icon:'🔍', text:'搜索过「香薰蜡烛推荐」「让家里变香的方法」' },
+    { icon:'👀', text:'关注的 @生活美学家 刚更新冬日居家氛围vlog' }
+  ],
+  '洗护发质修复': [
+    { icon:'📌', text:'点赞了「烫染后头发像稻草怎么救」笔记' },
+    { icon:'🔍', text:'搜索过「发膜推荐」「毛躁发质洗发水」' },
+    { icon:'👀', text:'关注的 @护发日记 在推修复发膜测评' }
+  ]
+};
+
+/* ===================== 场景卡片（方案B） ===================== */
+const VIBES = {
+  '冬季护肤保湿': [
+    { title:'早上化妆总卡粉', desc:'底妆怎么都不服帖，起皮搓泥好尴尬', notes:'3.8w', icon:'💄', gradient:'linear-gradient(135deg,#fce4ec,#f48fb1)', tier:'mid' },
+    { title:'暖气房脸紧绷', desc:'坐了一整天，下午脸干到发疼想敷面膜', notes:'2.6w', icon:'🏠', gradient:'linear-gradient(135deg,#fff3e0,#ffcc80)', tier:'mid' },
+    { title:'换季又红又痒', desc:'一到换季皮肤就闹脾气，什么都不敢涂', notes:'1.2w', icon:'🌡️', gradient:'linear-gradient(135deg,#ffebee,#ef9a9a)', tier:'high' }
+  ],
+  '居家香氛日用': [
+    { title:'下班回家想放松', desc:'工作一天太累了，想让家里暖暖香香的', notes:'2.9w', icon:'🛋️', gradient:'linear-gradient(135deg,#f3e5f5,#ce93d8)', tier:'mid' },
+    { title:'睡前想安静下来', desc:'脑子停不下来，想让卧室充满助眠的味道', notes:'1.7w', icon:'🌙', gradient:'linear-gradient(135deg,#e8eaf6,#9fa8da)', tier:'low' },
+    { title:'朋友来家里做客', desc:'想让家里闻起来高级，给朋友留个好印象', notes:'8.5k', icon:'✨', gradient:'linear-gradient(135deg,#fff8e1,#ffe082)', tier:'high' }
+  ],
+  '洗护发质修复': [
+    { title:'烫染完头发像稻草', desc:'漂染之后毛躁打结，梳头都心疼', notes:'3.1w', icon:'💇‍♀️', gradient:'linear-gradient(135deg,#fff8e1,#ffecb3)', tier:'mid' },
+    { title:'头皮出油发尾干', desc:'洗完第二天就塌，但发尾又干枯分叉', notes:'2.3w', icon:'💆‍♀️', gradient:'linear-gradient(135deg,#e0f2f1,#80cbc4)', tier:'low' },
+    { title:'重要场合想要完美发型', desc:'约会面试前想要头发柔顺有光泽', notes:'9.6k', icon:'💅', gradient:'linear-gradient(135deg,#fce4ec,#f8bbd0)', tier:'high' }
+  ]
+};
+
+/* ===================== 特质面板 ===================== */
+const TRAITS = {
+  '冬季护肤保湿': [
+    { dim:'肤质类型', opts:['干皮/极干皮','混合偏干','敏感肌','油皮也缺水'] },
+    { dim:'主要诉求', opts:['深层保湿不干燥','修护泛红脱皮','提亮暗沉气色','抗初老+保湿'] },
+    { dim:'质地偏好', opts:['清爽乳液质地','厚实面霜质地','精华油类','啫喱水润型'] },
+    { dim:'预算范围', opts:['¥100以内','¥100-300','¥300-800','¥800以上'], tiers:['low','mid','mid','high'] }
+  ],
+  '居家香氛日用': [
+    { dim:'使用场景', opts:['卧室助眠放松','客厅日常留香','卫生间除味','办公桌氛围感'] },
+    { dim:'香味偏好', opts:['清新花果香','木质温暖调','甜蜜奶香调','淡雅茶香/草本'] },
+    { dim:'产品类型', opts:['香薰蜡烛','无火扩香','香薰精油','室内喷雾'] },
+    { dim:'预算范围', opts:['¥50以内','¥50-200','¥200-500','¥500以上'], tiers:['low','mid','mid','high'] }
+  ],
+  '洗护发质修复': [
+    { dim:'头发问题', opts:['烫染受损毛躁','头皮油发尾干','细软塌发无力','干枯分叉严重'] },
+    { dim:'核心需求', opts:['柔顺不毛躁','控油蓬松','强韧防断发','深层滋养修复'] },
+    { dim:'品类偏好', opts:['洗发水','护发素/发膜','护发精油','洗护套装'] },
+    { dim:'预算范围', opts:['¥80以内','¥80-200','¥200-500','¥500以上'], tiers:['low','mid','mid','high'] }
+  ]
+};
+
+/* ===================== 商品数据（含成分+肤质适配） ===================== */
+const PRODUCTS = {
+  '冬季护肤保湿': {
+    low: [
+      {name:'珂润 润浸保湿面霜 40g',price:98,gradient:'linear-gradient(135deg,#e8f5e9,#a5d6a7)',icon:'🧴',img:'https://tse2.mm.bing.net/th/id/OIP.40Tln37Qmb7ohIETWIqedwHaHa?w=400&h=400&c=7&r=0&o=5&pid=1.7',quote:'"干皮救星！冬天脸不起皮全靠它"',shop:'珂润旗舰店',notes:'5.8w',
+        features:['💧 上脸成膜感很好，一整天不起皮不紧绷','🧴 质地像奶油慕斯，好推不搓泥','💰 百元内修护面霜性价比天花板'],
+        ingredients:[{name:'神经酰胺',effect:'修护皮肤屏障，锁住水分'},{name:'尿囊素',effect:'舒缓抗炎，缓解干燥不适'},{name:'角鲨烷',effect:'模拟皮脂膜，温和滋润'}],
+        skinFit:[{type:'干皮',level:'good',note:'非常适合·深层保湿不油腻'},{type:'敏感肌',level:'good',note:'温和配方·无酒精无香精'},{type:'油皮',level:'ok',note:'质地偏润·建议薄涂T区'}]},
+      {name:'至本 舒颜修护乳液 120ml',price:79,gradient:'linear-gradient(135deg,#e3f2fd,#90caf9)',icon:'🧴',quote:'"国货之光，敏感肌闭眼入不踩雷"',shop:'至本旗舰店',notes:'4.2w',
+        features:['🛡️ 换季烂脸涂它三天就稳住了','🌊 乳液质地轻薄水润，油皮也能用','🌱 国货成分干净，零香精零酒精'],
+        ingredients:[{name:'神经酰胺',effect:'修护屏障，增强皮肤抵抗力'},{name:'甘草酸二钾',effect:'抗炎舒缓，减少泛红'},{name:'甘油',effect:'基础保湿，渗透补水'}],
+        skinFit:[{type:'敏感肌',level:'good',note:'极度温和·零刺激配方'},{type:'干皮',level:'good',note:'乳液质地·清爽保湿'},{type:'油皮',level:'good',note:'不闷不粘·控油友好'}]},
+      {name:'悦木之源 菌菇水 200ml',price:85,gradient:'linear-gradient(135deg,#f1f8e9,#aed581)',icon:'🍄',quote:'"湿敷两周，脸上的干纹淡了好多"',shop:'悦木之源旗舰',notes:'3.1w',
+        features:['✨ 湿敷两周后脸上干纹明显变浅','🍃 草本香味很治愈，像做SPA','⏰ 适合换季维稳，肌肤状态更稳定'],
+        ingredients:[{name:'灵芝提取物',effect:'舒缓修护，增强肌肤韧性'},{name:'冬虫夏草',effect:'抗氧化，提亮暗沉'},{name:'姜黄根',effect:'消炎镇静，均匀肤色'}],
+        skinFit:[{type:'干皮',level:'good',note:'湿敷效果佳·补水舒缓'},{type:'敏感肌',level:'ok',note:'含植物精油·先做耐受测试'},{type:'油皮',level:'good',note:'水状质地·清爽不负担'}]},
+      {name:'松山油脂 柚子保湿乳液 150ml',price:68,gradient:'linear-gradient(135deg,#fffde7,#fff59d)',icon:'🍋',quote:'"日本小众好物，清爽又保湿的天花板"',shop:'松山油脂海淘',notes:'1.9w',
+        features:['🍋 柚子清香超治愈，抹完心情都好了','💨 质地比水还轻薄，秒吸收零负担','📦 成分表只有几行，简单到令人放心'],
+        ingredients:[{name:'柚子提取物',effect:'富含维C，提亮保湿'},{name:'甘油',effect:'基础保湿，柔软皮肤'},{name:'橄榄油脂',effect:'天然锁水，滋润不闷'}],
+        skinFit:[{type:'干皮',level:'good',note:'清爽滋润·冬天也不油'},{type:'油皮',level:'good',note:'极其清爽·不增加负担'},{type:'敏感肌',level:'good',note:'成分简单·低刺激'}]},
+    ],
+    mid: [
+      {name:'薇尔博尼 修护面霜 50ml',price:239,gradient:'linear-gradient(135deg,#e8eaf6,#9fa8da)',icon:'🛡️',quote:'"屏障修护天花板，用完脸像裹了层膜"',shop:'薇尔博尼旗舰',notes:'2.8w',
+        features:['🛡️ 烂脸后连用一周，屏障肉眼可见修好了','🤍 像给脸裹了一层保护膜，不干不闷','🔬 四重神经酰胺配方，专业修护成分'],
+        ingredients:[{name:'神经酰胺',effect:'修护皮肤屏障，锁住水分'},{name:'玻尿酸',effect:'深层补水，改善干燥细纹'},{name:'角鲨烷',effect:'模拟皮脂膜，温和滋润'},{name:'甘油',effect:'基础保湿，增强渗透'}],
+        skinFit:[{type:'干皮',level:'good',note:'非常适合·封闭性保湿强'},{type:'敏感肌',level:'good',note:'温和修护·无酒精无香精'},{type:'油皮',level:'ok',note:'质地偏厚·建议薄涂'}]},
+      {name:'理肤泉 B5修护面霜 40ml',price:198,gradient:'linear-gradient(135deg,#e0f7fa,#80deea)',icon:'💊',quote:'"皮肤科医生推荐，修护保湿两不误"',shop:'理肤泉旗舰店',notes:'3.5w',
+        features:['👩‍⚕️ 皮肤科医生推荐的修护方案','💧 医美术后也能用，温和到没脾气','📋 成分精简不堆料，每一个都有用'],
+        ingredients:[{name:'维生素B5',effect:'促进修护，舒缓受损肌肤'},{name:'积雪草苷',effect:'抗炎修护，加速愈合'},{name:'牛油果树脂',effect:'滋润锁水，形成保护膜'}],
+        skinFit:[{type:'敏感肌',level:'good',note:'皮肤科验证·极度温和'},{type:'干皮',level:'good',note:'质地润泽·保湿持久'},{type:'油皮',level:'ok',note:'有点厚重·局部使用更佳'}]},
+      {name:'黛珂 牛油果乳液 150ml',price:280,gradient:'linear-gradient(135deg,#f3e5f5,#ce93d8)',icon:'🥑',quote:'"先乳后水用法很特别，保湿效果惊艳"',shop:'黛珂旗舰店',notes:'2.1w',
+        features:['🔄 先乳后水独特用法，吸收力翻倍','🥑 上脸绵密滋养，干皮用了像开挂','🌸 淡淡花果香，护肤过程很享受'],
+        ingredients:[{name:'牛油果树提取物',effect:'深层滋养，改善干燥'},{name:'白扁豆精华',effect:'平衡水油，细腻肤质'},{name:'矿物油',effect:'封闭锁水，防止水分流失'}],
+        skinFit:[{type:'干皮',level:'good',note:'滋养力强·先乳后水更佳'},{type:'混合偏干',level:'good',note:'平衡水油·T区不闷'},{type:'油皮',level:'caution',note:'含矿物油·可能闷痘'}]},
+      {name:'优色林 倍润修护霜 50ml',price:168,gradient:'linear-gradient(135deg,#e0f2f1,#80cbc4)',icon:'🏔️',quote:'"德国药妆扛把子，干到爆皮也能救回来"',shop:'优色林旗舰店',notes:'1.6w',
+        features:['🏔️ 北方暖气房里也不干，锁水力很强','🧴 厚实但不闷，像给皮肤穿了件棉袄','💊 德国药妆背景，配方经过临床验证'],
+        ingredients:[{name:'尿素',effect:'软化角质，深层渗透保湿'},{name:'神经酰胺',effect:'修护屏障，减少水分流失'},{name:'甘油',effect:'持续保湿，改善粗糙'}],
+        skinFit:[{type:'干皮',level:'good',note:'极干皮救星·封闭保湿强'},{type:'敏感肌',level:'good',note:'药妆级温和·无香精'},{type:'油皮',level:'caution',note:'质地厚实·容易闷痘'}]},
+    ],
+    high: [
+      {name:'海蓝之谜 精华面霜 30ml',price:1580,gradient:'linear-gradient(135deg,#e8eaf6,#7986cb)',icon:'🌊',img:'https://tse3.mm.bing.net/th/id/OIP.HofVr-sGS9vTv4Jg31W4UgHaHa?w=400&h=400&c=7&r=0&o=5&pid=1.7',quote:'"贵但值！三个月皮肤状态肉眼可见变好"',shop:'海蓝之谜旗舰',notes:'4.2w',
+        features:['🌊 坚持三个月，皮肤状态肉眼可见变好','✋ 乳化后上脸像丝绒，吸收很快不糊脸','👑 贵妇面霜标杆，用过就回不去了'],
+        ingredients:[{name:'海洋活性精华',effect:'修护再生，提升肌肤活力'},{name:'深海巨藻',effect:'密集滋养，抗氧化'},{name:'矿物质',effect:'补充肌肤营养，强韧屏障'}],
+        skinFit:[{type:'干皮',level:'good',note:'极致滋润·修护力天花板'},{type:'敏感肌',level:'ok',note:'部分人可能不耐受·先试用'},{type:'油皮',level:'ok',note:'质地偏厚·建议薄涂'}]},
+      {name:'SK-II 神仙水 230ml',price:1190,gradient:'linear-gradient(135deg,#fce4ec,#f48fb1)',icon:'✨',img:'https://tse3.mm.bing.net/th/id/OIP.tOhMbKFoU_8lVwXuUXu2wwHaHa?w=400&h=400&c=7&r=0&o=5&pid=1.7',quote:'"冬天湿敷神仙水+面霜，皮肤稳定到离谱"',shop:'SK-II旗舰店',notes:'5.6w',
+        features:['✨ 湿敷一周肤色提亮，毛孔变细腻了','💧 水状质地拍脸秒吸收，不黏不腻','🔁 回购了四瓶，皮肤状态稳得像开了滤镜'],
+        ingredients:[{name:'Pitera™',effect:'天然酵母精华，调节肌肤代谢'},{name:'半乳糖酵母',effect:'提亮肤色，细腻毛孔'},{name:'有机酸',effect:'温和去角质，促进新陈代谢'}],
+        skinFit:[{type:'干皮',level:'good',note:'湿敷+面霜组合拳效果极佳'},{type:'油皮',level:'good',note:'调节水油平衡·控油提亮'},{type:'敏感肌',level:'caution',note:'含发酵成分·部分人泛红'}]},
+      {name:'娇兰 复原蜜精华 30ml',price:890,gradient:'linear-gradient(135deg,#fff8e1,#ffd54f)',icon:'🍯',quote:'"精华油质地但不闷，冬天保湿锁水神器"',shop:'娇兰旗舰店',notes:'1.8w',
+        features:['🍯 油状精华却不闷，干皮冬天的锁水王','🌙 睡前用第二天皮肤软嫩到发光','👃 蜂蜜味太高级了，护肤变成享受'],
+        ingredients:[{name:'蜂皇浆',effect:'滋养修护，提升弹性'},{name:'蜂蜜精华',effect:'深层滋润，柔软肌肤'},{name:'植物油脂',effect:'锁水保湿，改善粗糙'}],
+        skinFit:[{type:'干皮',level:'good',note:'油状精华·锁水力极强'},{type:'混合偏干',level:'good',note:'不闷不长痘·滋润恰好'},{type:'油皮',level:'ok',note:'建议晚间使用·白天可能偏油'}]},
+      {name:'赫莲娜 黑绷带面霜 50ml',price:2980,gradient:'linear-gradient(135deg,#263238,#546e7a)',icon:'🖤',quote:'"抗老保湿一步到位，贵妇面霜天花板"',shop:'赫莲娜旗舰店',notes:'2.3w',
+        features:['⏳ 法令纹一个月淡了，抗老效果肉眼可见','🖤 质地细腻如丝绸，一点点就能推开全脸','🏆 贵妇面霜天花板，值得存钱冲一罐'],
+        ingredients:[{name:'玻色因',effect:'促进胶原生成，紧致抗老'},{name:'透明质酸',effect:'多层补水，持久保湿'},{name:'腺苷',effect:'抗皱淡纹，改善松弛'}],
+        skinFit:[{type:'干皮',level:'good',note:'抗老保湿两不误·质感奢华'},{type:'敏感肌',level:'ok',note:'含香精·先做耐受测试'},{type:'油皮',level:'ok',note:'质地细腻·用量省不会闷'}]},
+    ]
+  },
+  '居家香氛日用': {
+    low: [
+      {name:'野兽派 小熊香薰 桃气满满',price:45,gradient:'linear-gradient(135deg,#fce4ec,#f8bbd0)',icon:'🧸',quote:'"放在卧室太幸福了，每天回家都想深呼吸"',shop:'BEAST旗舰店',notes:'3.8w',
+        features:['🍑 桃子味甜而不腻，回家闻到就放松了','🧸 小熊造型太可爱，放桌上也是摆件','💰 四十多块的幸福感，随手送人不心疼'],
+        ingredients:[{name:'桃子香精',effect:'甜蜜果香，舒缓放松'},{name:'天然植物油',effect:'安全扩香介质'},{name:'藤条挥发',effect:'持续稳定释香'}],
+        skinFit:[{type:'卧室',level:'good',note:'甜蜜果香·助眠放松'},{type:'客厅',level:'good',note:'造型可爱·留香适中'},{type:'办公',level:'ok',note:'香味偏甜·开放空间可能偏浓'}]},
+      {name:'名创优品 无火香薰 200ml',price:29,gradient:'linear-gradient(135deg,#f3e5f5,#e1bee7)',icon:'🌸',quote:'"29块钱的快乐，留香比想象中持久"',shop:'名创优品店',notes:'5.1w',
+        features:['💰 二十几块钱留香俩月，性价比绝了','🌸 白桃乌龙味最火，闻着像奶茶店','📦 瓶子颜值也在线，不像便宜货'],
+        ingredients:[{name:'植物精油',effect:'天然香气来源'},{name:'醇类溶剂',effect:'安全稳定的扩香基底'},{name:'藤条',effect:'自然挥发·无需用电'}],
+        skinFit:[{type:'卧室',level:'good',note:'性价比高·香味多选'},{type:'卫生间',level:'good',note:'除味效果好·高性价比'},{type:'客厅',level:'good',note:'留香持久·大空间也够用'}]},
+      {name:'阿芙 薰衣草精油 10ml',price:49,gradient:'linear-gradient(135deg,#ede7f6,#b39ddb)',icon:'💜',quote:'"滴两滴在枕头上，失眠星人终于睡着了"',shop:'阿芙旗舰店',notes:'2.5w',
+        features:['😴 滴两滴在枕头上，失眠星人终于睡着了','🌿 纯植物萃取，不是化学合成的刺鼻味','💡 还能泡脚、泡澡、做香薰，一油多用'],
+        ingredients:[{name:'薰衣草精油',effect:'镇静安神，改善睡眠'},{name:'乙酸芳樟酯',effect:'放松神经·减轻焦虑'},{name:'芳樟醇',effect:'天然镇静成分'}],
+        skinFit:[{type:'卧室',level:'good',note:'助眠首选·天然精油'},{type:'办公',level:'ok',note:'味道偏浓·少量使用'},{type:'客厅',level:'ok',note:'适合小空间·大房间需扩香机'}]},
+      {name:'MUJI 超声波香薰机',price:78,gradient:'linear-gradient(135deg,#efebe9,#d7ccc8)',icon:'💨',quote:'"极简设计百搭，加湿+香氛一机两用"',shop:'MUJI旗舰店',notes:'4.2w',
+        features:['💨 加湿和香氛二合一，暖气房必备','🎨 极简白色设计，放哪都不违和','🔇 运行声音几乎听不到，睡眠友好'],
+        ingredients:[{name:'超声波雾化',effect:'将精油打散成细雾扩香'},{name:'LED灯光',effect:'柔和光线·营造氛围'},{name:'自动断电',effect:'安全保护·无需看管'}],
+        skinFit:[{type:'卧室',level:'good',note:'加湿+香氛·暖气房必备'},{type:'客厅',level:'good',note:'极简设计·百搭任何风格'},{type:'办公',level:'good',note:'静音运行·不打扰同事'}]},
+    ],
+    mid: [
+      {name:'观夏 昆仑煮雪 扩香 150ml',price:298,gradient:'linear-gradient(135deg,#eceff1,#b0bec5)',icon:'❄️',img:'https://tse1.mm.bing.net/th/id/OIP.9S8Vz5Dbpp6R4pZtW44pewHaHa?w=400&h=400&c=7&r=0&o=5&pid=1.7',quote:'"闻到第一秒就知道，这就是冬天的味道"',shop:'观夏旗舰店',notes:'2.6w',
+        features:['❄️ 闻到第一秒就知道，这就是冬天的味道','🪵 木质调清冷不甜腻，男女都会喜欢','🏠 朋友来家里必问这是什么味道'],
+        ingredients:[{name:'雪松精油',effect:'木质沉稳，安神助眠'},{name:'白茶提取',effect:'清幽淡雅，层次丰富'},{name:'龙涎香',effect:'温暖留香，余韵悠长'}],
+        skinFit:[{type:'卧室',level:'good',note:'冬日氛围感满分·安神'},{type:'客厅',level:'good',note:'高级留香·来客都夸'},{type:'办公',level:'good',note:'不甜不腻·男女通吃'}]},
+      {name:'Yankee Candle 香薰蜡烛 大杯',price:189,gradient:'linear-gradient(135deg,#fff3e0,#ffcc80)',icon:'🕯️',quote:'"燃烧均匀不塌陷，满屋都是温暖的味道"',shop:'Yankee旗舰店',notes:'1.8w',
+        features:['🕯️ 蜡烛燃烧超均匀不塌陷，强迫症福音','🔥 点上之后满屋温暖，仪式感拉满','⏳ 大杯能烧150小时，一冬天都够了'],
+        ingredients:[{name:'天然大豆蜡',effect:'燃烧干净，无黑烟'},{name:'棉芯灯芯',effect:'燃烧均匀·不偏芯'},{name:'精油调香',effect:'真实还原·层次丰富'}],
+        skinFit:[{type:'客厅',level:'good',note:'仪式感满分·暖光+香气'},{type:'卧室',level:'good',note:'助眠系列特别推荐'},{type:'卫生间',level:'ok',note:'密闭空间注意通风'}]},
+      {name:'ZARA HOME 黑香草扩香 100ml',price:129,gradient:'linear-gradient(135deg,#3e2723,#6d4c41)',icon:'🖤',quote:'"性价比之王，朋友来都以为花了上千"',shop:'ZARA HOME',notes:'3.2w',
+        features:['🖤 朋友来家里都以为这瓶要上千块','🍫 香草琥珀调温暖沉稳，冬天氛围绝了','💰 百元出头就能买到的高级氛围感'],
+        ingredients:[{name:'香草精油',effect:'温暖甜蜜，居家感十足'},{name:'琥珀香调',effect:'沉稳内敛，高级感强'},{name:'天然藤条',effect:'稳定挥发·持久留香'}],
+        skinFit:[{type:'客厅',level:'good',note:'百搭不踩雷·男女都爱'},{type:'卧室',level:'good',note:'温暖甜蜜·安全感满满'},{type:'办公',level:'ok',note:'味道偏浓·少放几根藤条'}]},
+      {name:'DAILY LAB 小金砖香氛',price:168,gradient:'linear-gradient(135deg,#fff8e1,#ffd54f)',icon:'🧈',quote:'"放在桌上又好看又香，同事天天来闻"',shop:'DAILY LAB旗舰',notes:'1.5w',
+        features:['🧈 金色铝壳放桌上就是艺术品，同事天天来闻','🚗 带磁吸底座，办公桌和车上都能放','💨 不用插电不用点火，自然扩香很省心'],
+        ingredients:[{name:'纳米扩香技术',effect:'无需插电·持续释香'},{name:'复合香精',effect:'前中后调完整·层次丰富'},{name:'铝合金外壳',effect:'颜值在线·桌面装饰'}],
+        skinFit:[{type:'办公',level:'good',note:'颜值+留香·桌面C位'},{type:'卧室',level:'good',note:'小巧不占地方·香味恰好'},{type:'车内',level:'good',note:'磁吸设计·车载也适合'}]},
+    ],
+    high: [
+      {name:'Diptyque 浆果蜡烛 190g',price:480,gradient:'linear-gradient(135deg,#f3e5f5,#ab47bc)',icon:'🫐',img:'https://tse4.mm.bing.net/th/id/OIP.4DfVuq2nbaknB21_WYmuBgHaHa?w=400&h=400&c=7&r=0&o=5&pid=1.7',quote:'"点上它的那一刻，感觉人生都值了"',shop:'Diptyque旗舰',notes:'2.1w',
+        features:['🫐 浆果调甜而不腻，像走进了秋天的果园','🕯️ 点上那一刻房间氛围瞬间升级','🎁 瓶子美到可以当摆件，送人特有面子'],
+        ingredients:[{name:'植物基蜡',effect:'燃烧干净，扩香均匀'},{name:'浆果复合香',effect:'甜美不腻·层次丰富'},{name:'手工棉芯',effect:'控制火焰大小·均匀燃烧'}],
+        skinFit:[{type:'客厅',level:'good',note:'仪式感天花板·格调满分'},{type:'卧室',level:'good',note:'浆果味助眠·温暖安心'},{type:'卫生间',level:'ok',note:'注意通风·密闭空间火焰安全'}]},
+      {name:'Jo Malone 英国梨与小苍兰 165ml',price:650,gradient:'linear-gradient(135deg,#e8f5e9,#81c784)',icon:'🍐',quote:'"经典到不需要理由，家里永远备一瓶"',shop:'Jo Malone旗舰',notes:'3.5w',
+        features:['🍐 果香开头花香收尾，闻一次就记住了','🏠 家里永远备一瓶，经典到不需要理由','🌿 四季都能用，清新不挑场景'],
+        ingredients:[{name:'英国梨精油',effect:'清新果香·开头惊艳'},{name:'小苍兰',effect:'优雅花香·中调柔美'},{name:'琥珀',effect:'温暖收尾·持久留香'}],
+        skinFit:[{type:'客厅',level:'good',note:'经典百搭·四季皆宜'},{type:'卧室',level:'good',note:'清新不甜腻·男女通用'},{type:'办公',level:'good',note:'高级不招摇·专业感'}]},
+      {name:'Aesop 室内芳香喷雾 100ml',price:420,gradient:'linear-gradient(135deg,#efebe9,#a1887f)',icon:'🌿',quote:'"喷一下整个房间都高级了，木质调太绝"',shop:'Aesop旗舰店',notes:'1.3w',
+        features:['🪵 木质烟草调太高级了，闻一次就上瘾','💨 喷一下整个房间气质都变了','🧘 适合冥想放松，沉稳安神不浮躁'],
+        ingredients:[{name:'烟草叶精油',effect:'醇厚木质·独特个性'},{name:'乳香',effect:'沉稳安神·冥想感'},{name:'檀香',effect:'持久温暖·空间感强'}],
+        skinFit:[{type:'客厅',level:'good',note:'木质调高级·品味象征'},{type:'卧室',level:'good',note:'沉稳安神·深度放松'},{type:'卫生间',level:'good',note:'除味+留香·一喷搞定'}]},
+      {name:'Le Labo Santal 33 扩香 245ml',price:980,gradient:'linear-gradient(135deg,#efebe9,#795548)',icon:'🪵',quote:'"闻过的人都会问这是什么味道，太高级了"',shop:'Le Labo旗舰',notes:'9860',
+        features:['🪵 檀香皮革调辨识度极高，闻过都会问','🏠 摆在家里整个空间都被高级感包裹','💎 小众沙龙香鼻祖，懂香的人都认这个'],
+        ingredients:[{name:'檀香精油',effect:'温暖木质·标志性气味'},{name:'雪松',effect:'干燥温暖·层次分明'},{name:'皮革调',effect:'独特记忆点·辨识度高'}],
+        skinFit:[{type:'客厅',level:'good',note:'辨识度最高·来客必问'},{type:'卧室',level:'good',note:'温暖包裹感·助眠'},{type:'办公',level:'ok',note:'味道独特·个人风格强'}]},
+    ]
+  },
+  '洗护发质修复': {
+    low: [
+      {name:'蜂花 护发素 硅油顺滑 450ml',price:15,gradient:'linear-gradient(135deg,#fff8e1,#ffecb3)',icon:'🐝',quote:'"国货yyds！15块柔顺效果吊打百元"',shop:'蜂花旗舰店',notes:'6.2w',
+        features:['🐝 15块钱柔顺效果吊打大牌，真·国货之光','💆 涂上滑滑的，冲完头发手感像丝绸','📦 大瓶装用起来不心疼，全家都能用'],
+        ingredients:[{name:'聚二甲基硅氧烷',effect:'顺滑毛鳞片，减少摩擦'},{name:'鲸蜡醇',effect:'柔软发丝，改善触感'},{name:'小麦蛋白',effect:'补充营养，修护受损'}],
+        skinFit:[{type:'受损发',level:'good',note:'便宜大碗·顺滑效果好'},{type:'油性头皮',level:'ok',note:'含硅油·只涂发尾'},{type:'细软发',level:'ok',note:'可能偏重·少量使用'}]},
+      {name:'力士 氨基酸洗发水 500ml',price:49,gradient:'linear-gradient(135deg,#e0f7fa,#80deea)',icon:'💧',quote:'"洗完蓬松又不干，性价比太高了"',shop:'力士旗舰店',notes:'3.5w',
+        features:['💨 洗完头发蓬松到朋友以为做了造型','🌊 泡沫绵密但冲得干净，不假滑','🧴 氨基酸配方温和，头皮敏感也能用'],
+        ingredients:[{name:'氨基酸表活',effect:'温和清洁，不伤头皮'},{name:'玻尿酸',effect:'补水保湿，防止干涩'},{name:'椰油',effect:'丰富泡沫·清洁力适中'}],
+        skinFit:[{type:'油性头皮',level:'good',note:'控油蓬松·温和不刺激'},{type:'受损发',level:'good',note:'氨基酸温和·不加重损伤'},{type:'细软发',level:'good',note:'洗完蓬松·不压发'}]},
+      {name:'资生堂 fino 发膜 230g',price:59,gradient:'linear-gradient(135deg,#fce4ec,#f48fb1)',icon:'💎',img:'https://tse1.mm.bing.net/th/id/OIP.wZI1LOfZu00lFtkKu8Z_HgHaHa?w=400&h=400&c=7&r=0&o=5&pid=1.7',quote:'"发膜界天花板，用一次就回不去了"',shop:'资生堂旗舰店',notes:'7.8w',
+        features:['💎 敷五分钟头发就像做了沙龙护理','✋ 冲完后头发顺滑到梳子直接滑下去','🔥 7.8w笔记的口碑王，发膜界天花板'],
+        ingredients:[{name:'蜂王浆精华',effect:'深层滋养，修护毛鳞片'},{name:'角蛋白',effect:'填充受损，增加弹性'},{name:'二甲硅油',effect:'即时顺滑·触感丝滑'}],
+        skinFit:[{type:'受损发',level:'good',note:'修护天花板·烫染必备'},{type:'干枯发',level:'good',note:'深层滋养·改善毛躁'},{type:'油性头皮',level:'ok',note:'只涂发尾·不碰头皮'}]},
+      {name:'潘婷 3分钟奇迹护发素 300ml',price:39,gradient:'linear-gradient(135deg,#fff3e0,#ffcc80)',icon:'⏱️',quote:'"三分钟就柔顺，忙碌打工人的救星"',shop:'潘婷旗舰店',notes:'4.1w',
+        features:['⏱️ 只要三分钟，急着出门也能做护理','💆 洗完头发不打结不毛躁，手感超好','👩‍💼 忙碌打工人的救星，省时又有效'],
+        ingredients:[{name:'Pro-V维他命原',effect:'渗透修护，强韧发丝'},{name:'氨基酸',effect:'补充蛋白质，增加弹性'},{name:'硅油',effect:'即时顺滑·减少打结'}],
+        skinFit:[{type:'受损发',level:'good',note:'快速见效·适合忙碌人群'},{type:'干枯发',level:'good',note:'保湿滋润·改善毛燥'},{type:'细软发',level:'ok',note:'可能偏重·用量减半'}]},
+    ],
+    mid: [
+      {name:'卡诗 奇迹金油 100ml',price:198,gradient:'linear-gradient(135deg,#fff8e1,#ffd54f)',icon:'✨',quote:'"吹完抹一点，丝滑到可以拍广告"',shop:'卡诗旗舰店',notes:'4.5w',
+        features:['✨ 吹完抹一泵，头发亮到像打了高光','🌹 玫瑰花香留在头发上，走过都带风','💧 油状但一点不油腻，秒吸收很轻盈'],
+        ingredients:[{name:'摩洛哥坚果油',effect:'深层滋养，恢复光泽'},{name:'亚麻荠油',effect:'强韧发丝，防止断裂'},{name:'山茶花油',effect:'轻盈润泽·不油腻'}],
+        skinFit:[{type:'受损发',level:'good',note:'修护之王·烫染后必备'},{type:'干枯发',level:'good',note:'锁水光泽·告别毛躁'},{type:'油性头皮',level:'good',note:'只涂发尾·轻盈不油'}]},
+      {name:'摩洛哥油 经典护发油 100ml',price:238,gradient:'linear-gradient(135deg,#e0f2f1,#4db6ac)',icon:'🌴',quote:'"理发师推荐的修护油，烫染必备"',shop:'摩洛哥油旗舰',notes:'3.2w',
+        features:['💇 理发师自用款，烫染修护的标配','🌀 卷发抹完不毛躁，卷度更弹更持久','🛡️ 吹风前涂能隔热保护，减少热损伤'],
+        ingredients:[{name:'摩洛哥坚果油',effect:'富含维E，深层修护'},{name:'亚麻籽油',effect:'柔软顺滑，减少分叉'},{name:'维生素E',effect:'抗氧化·保护发色'}],
+        skinFit:[{type:'受损发',level:'good',note:'修护经典·理发师认证'},{type:'卷发',level:'good',note:'保持卷度·减少毛躁'},{type:'细软发',level:'ok',note:'用量要少·否则易塌'}]},
+      {name:'三谷 氨基酸洗发水 500ml',price:128,gradient:'linear-gradient(135deg,#e8f5e9,#a5d6a7)',icon:'🌿',quote:'"控油蓬松不假滑，头皮终于不痒了"',shop:'三谷旗舰店',notes:'2.6w',
+        features:['🌿 用了两周头皮不痒了，出油也少了','💨 洗完蓬松感能维持两天，不塌','🧪 无硅油配方，头皮敏感的也能放心用'],
+        ingredients:[{name:'氨基酸表活',effect:'温和清洁·不破坏头皮'},{name:'茶树精油',effect:'控油抑菌·减少头痒'},{name:'生姜提取物',effect:'促进循环·强健发根'}],
+        skinFit:[{type:'油性头皮',level:'good',note:'控油蓬松·告别塌发'},{type:'受损发',level:'good',note:'温和不加重损伤'},{type:'敏感头皮',level:'good',note:'无硅油·低刺激'}]},
+      {name:'OLAPLEX No.3 发质重建 100ml',price:280,gradient:'linear-gradient(135deg,#fce4ec,#ef9a9a)',icon:'🔬',quote:'"漂染三次的头发都救回来了，真的会修复"',shop:'OLAPLEX旗舰',notes:'1.8w',
+        features:['🔬 从分子层面修复断裂的发丝结构','💪 漂了三次的头发用完明显变强韧了','🧬 专利键结修护技术，不是普通护发素能比的'],
+        ingredients:[{name:'双马来酸二氨基丙酯',effect:'重建二硫键·从内修复'},{name:'角蛋白',effect:'填充断裂处·增加强度'},{name:'植物甘油',effect:'保湿柔软·改善弹性'}],
+        skinFit:[{type:'受损发',level:'good',note:'分子级修复·漂染救星'},{type:'干枯发',level:'good',note:'重建强度·减少断发'},{type:'健康发',level:'ok',note:'健康发质无需使用'}]},
+    ],
+    high: [
+      {name:'Aesop 滋润洗发露 200ml',price:320,gradient:'linear-gradient(135deg,#efebe9,#a1887f)',icon:'🌿',quote:'"洗头也要有仪式感，味道高级到想哭"',shop:'Aesop旗舰店',notes:'1.5w',
+        features:['👃 木质草本香留在头发上一整天，太高级了','🧴 洗完不假滑，是那种真正健康的顺滑','🎭 洗头变成享受，每次都像在做SPA'],
+        ingredients:[{name:'雪松皮精油',effect:'深层清洁·平衡头皮'},{name:'乳香精油',effect:'舒缓滋养·改善干燥'},{name:'小麦蛋白',effect:'修护受损·增加弹性'}],
+        skinFit:[{type:'受损发',level:'good',note:'温和滋养·味道高级'},{type:'干枯发',level:'good',note:'深层滋润·不假滑'},{type:'油性头皮',level:'ok',note:'偏滋润·油皮隔天洗'}]},
+      {name:'卡诗 鱼子酱发膜 200ml',price:420,gradient:'linear-gradient(135deg,#263238,#546e7a)',icon:'🖤',quote:'"用完像做了一次沙龙护理，不想撒手"',shop:'卡诗旗舰店',notes:'2.3w',
+        features:['🖤 用完效果堪比沙龙护理，立竿见影','💆 敷15分钟头发就像换了一个人','🏆 沙龙级配方，理发师用的同款'],
+        ingredients:[{name:'鱼子酱精华',effect:'极致滋养·恢复弹性'},{name:'角蛋白',effect:'修护毛鳞片·填充空洞'},{name:'牛油果油',effect:'锁水润泽·防止断裂'}],
+        skinFit:[{type:'受损发',level:'good',note:'沙龙级修护·效果立竿见影'},{type:'干枯发',level:'good',note:'深层滋养·持久柔顺'},{type:'细软发',level:'ok',note:'用量减半·避免发沉'}]},
+      {name:'La Biosthétique 修复套装',price:580,gradient:'linear-gradient(135deg,#e8eaf6,#7986cb)',icon:'💜',quote:'"德国小众沙龙线，理发师私藏的宝藏"',shop:'La Biosthétique',notes:'6820',
+        features:['💜 德国沙龙专用线，理发师私藏的牌子','💇 洗护套装搭配用，修复速度快一倍','🎨 专门保护烫染发色，洗完颜色不褪'],
+        ingredients:[{name:'水解角蛋白',effect:'分子级修护·深入发芯'},{name:'丝氨酸',effect:'补充氨基酸·增加柔韧性'},{name:'维生素E',effect:'抗氧化·保护发色不褪'}],
+        skinFit:[{type:'受损发',level:'good',note:'专业沙龙级·修复最快'},{type:'烫染发',level:'good',note:'保护发色·减少褪色'},{type:'油性头皮',level:'good',note:'套装含控油洗发水'}]},
+      {name:'Philip B 琥珀洗发水 220ml',price:480,gradient:'linear-gradient(135deg,#fff8e1,#ffb300)',icon:'🪙',quote:'"好莱坞同款，洗一次顶别的洗十次"',shop:'Philip B旗舰',notes:'8960',
+        features:['🪙 好莱坞明星同款，洗一次效果顶十次','🍯 琥珀蜂蜜质地很特别，像在给头发敷面膜','👑 贵但是真的值，洗完发质肉眼可见变好'],
+        ingredients:[{name:'琥珀提取物',effect:'修护受损·恢复光泽'},{name:'蜂蜜精华',effect:'深层滋养·柔软发丝'},{name:'植物角蛋白',effect:'强韧发丝·防止断裂'}],
+        skinFit:[{type:'受损发',level:'good',note:'贵有贵的道理·效果惊艳'},{type:'干枯发',level:'good',note:'深层滋养·恢复健康'},{type:'油性头皮',level:'ok',note:'偏滋润·油皮慎选'}]},
+    ]
+  }
+};
+
+/* ===================== 社区声音（含肤质标签） ===================== */
+const VOICES = {
+  '冬季护肤保湿': {
+    low: [
+      [{u:'干皮星人',s:'干皮',t:'冬天脸不起皮全靠它，回购第三瓶'},{u:'敏感肌日记',s:'敏感肌',t:'温和不刺激，敏感肌放心用'}],
+      [{u:'国货测评',s:'混合偏干',t:'79块比大牌好用，不接受反驳'},{u:'成分党',s:'敏感肌',t:'配方干净，敏感肌福音'}],
+      [{u:'护肤打工人',s:'干皮',t:'湿敷两周干纹淡了，真实体验'},{u:'混油皮',s:'混油皮',t:'清爽不粘腻，夏天也能用'}],
+      [{u:'日系好物',s:'干皮',t:'柚子味太治愈，护肤心情都变好'},{u:'极简护肤',s:'油皮',t:'成分简单够用，不负担'}]
+    ],
+    mid: [
+      [{u:'屏障修护',s:'干皮',t:'用完脸像裹了保护膜，冬天不怕了'},{u:'成分控',s:'敏感肌',t:'神经酰胺含量够高，诚意之作'}],
+      [{u:'皮肤科推荐',s:'敏感肌',t:'医生让我用这个，专业的靠谱'},{u:'换季救星',s:'干皮',t:'泛红脱皮一周就好了'}],
+      [{u:'先乳后水',s:'混合偏干',t:'用法特别但效果惊艳，皮肤喝饱水'},{u:'日系护肤',s:'干皮',t:'配合化妆水效果翻倍'}],
+      [{u:'德国药妆',s:'干皮',t:'干到爆皮都能救回来，冬天必备'},{u:'干皮救星',s:'极干皮',t:'厚涂过夜，早上脸软软的'}]
+    ],
+    high: [
+      [{u:'贵妇护肤',s:'干皮',t:'贵但值，三个月皮肤状态肉眼变好'},{u:'成分党',s:'混合偏干',t:'修护力天花板，抗老保湿两不误'}],
+      [{u:'冬季必备',s:'干皮',t:'湿敷+面霜组合拳，皮肤稳定到离谱'},{u:'护肤十年',s:'油皮',t:'用过最值的精华，没有之一'}],
+      [{u:'精华油爱好者',s:'混合偏干',t:'不闷不长痘，锁水一整天'},{u:'混油皮',s:'混油皮',t:'以为会闷结果完全不会'}],
+      [{u:'抗老日记',s:'干皮',t:'抗老保湿一步到位，妈妈也在用'},{u:'贵妇面霜',s:'敏感肌',t:'质地细腻，用量很省'}]
+    ]
+  },
+  '居家香氛日用': {
+    low: [
+      [{u:'香氛入门',s:'卧室',t:'放在卧室太幸福了，便宜又好闻'},{u:'小熊控',s:'送礼',t:'造型可爱味道好，送人不错'}],
+      [{u:'平价香氛',s:'客厅',t:'29块闻着像200的，性价比逆天'},{u:'宿舍党',s:'宿舍',t:'室友都来问链接，整个宿舍香了'}],
+      [{u:'失眠星人',s:'卧室',t:'滴枕头上真的助眠，终于不数羊了'},{u:'精油小白',s:'卧室',t:'薰衣草味很纯正，品质不错'}],
+      [{u:'MUJI粉',s:'客厅',t:'极简设计好看，加湿香氛两不误'},{u:'冬天必备',s:'卧室',t:'暖气房干燥必备，实用好看'}]
+    ],
+    mid: [
+      [{u:'观夏铁粉',s:'客厅',t:'闻到第一秒就知道是冬天的味道'},{u:'国货香氛',s:'卧室',t:'终于有国货做出这个品质了'}],
+      [{u:'蜡烛控',s:'客厅',t:'燃烧均匀不塌，满屋温暖的味道'},{u:'圣诞氛围',s:'客厅',t:'圣诞节点上它，仪式感拉满'}],
+      [{u:'性价比王',s:'客厅',t:'朋友来都以为花了上千块'},{u:'黑香草',s:'卧室',t:'百搭不踩雷，男女都喜欢'}],
+      [{u:'桌面好物',s:'办公',t:'放桌上好看又香，同事天天来闻'},{u:'办公必备',s:'办公',t:'小金砖颜值太高了'}]
+    ],
+    high: [
+      [{u:'Diptyque粉',s:'客厅',t:'点上的那一刻觉得人生都值了'},{u:'浆果控',s:'卧室',t:'浆果味层次丰富，越闻越上头'}],
+      [{u:'经典永流传',s:'客厅',t:'家里永远备一瓶，用完立刻回购'},{u:'英国梨',s:'办公',t:'前调清新后调温暖，四季适合'}],
+      [{u:'木质调控',s:'客厅',t:'喷一下整个房间都高级了'},{u:'极简主义',s:'卧室',t:'Aesop设计摆着就是装饰品'}],
+      [{u:'Le Labo粉',s:'客厅',t:'来家里的人都问什么味道'},{u:'檀香控',s:'卧室',t:'Santal 33永远的神'}]
+    ]
+  },
+  '洗护发质修复': {
+    low: [
+      [{u:'国货支持者',s:'受损发',t:'15块吊打百元护发素，不接受反驳'},{u:'长发及腰',s:'干枯发',t:'用了十年，头发顺滑到被问'}],
+      [{u:'油头星人',s:'油性头皮',t:'洗完蓬松又不干，终于找到了'},{u:'学生党',s:'受损发',t:'便宜大碗好用，学生党福音'}],
+      [{u:'发膜天花板',s:'受损发',t:'用一次就回不去了，头发像丝绸'},{u:'烫染受损',s:'受损发',t:'三次漂的头发都救回来了'}],
+      [{u:'打工人快手',s:'受损发',t:'三分钟搞定，忙碌星人最爱'},{u:'方便主义',s:'干枯发',t:'不用等久效果就很好'}]
+    ],
+    mid: [
+      [{u:'Tony老师推荐',s:'受损发',t:'吹完抹一点，丝滑到可以拍广告'},{u:'护发精油控',s:'干枯发',t:'用量很省，一瓶用半年'}],
+      [{u:'理发师私藏',s:'受损发',t:'修护油天花板，烫染后必备'},{u:'卷发女孩',s:'卷发',t:'卷发不毛躁全靠它'}],
+      [{u:'控油蓬松',s:'油性头皮',t:'头皮终于不痒了，根根分明'},{u:'细软发质',s:'细软发',t:'蓬松效果维持两天'}],
+      [{u:'漂染修复',s:'受损发',t:'三次漂都救了，真的会修复'},{u:'发质重建',s:'受损发',t:'像给头发做了深层SPA'}]
+    ],
+    high: [
+      [{u:'仪式感护发',s:'干枯发',t:'洗头也要仪式感，味道高级到哭'},{u:'Aesop全家桶',s:'受损发',t:'包装太美，浴室颜值担当'}],
+      [{u:'沙龙级体验',s:'受损发',t:'用完像做了一次高级护理'},{u:'鱼子酱发膜',s:'干枯发',t:'摸着头发不想撒手'}],
+      [{u:'德国沙龙线',s:'受损发',t:'理发师私藏宝藏品牌，小众但牛'},{u:'修复专家',s:'烫染发',t:'烫染后用这个恢复最快'}],
+      [{u:'好莱坞同款',s:'干枯发',t:'洗一次顶别的洗十次，贵有道理'},{u:'琥珀洗发水',s:'受损发',t:'味道太高级，洗完一天都香'}]
+    ]
+  }
+};
+
+/* ===================== Mock API 回退（离线可用） ===================== */
+const MOCK_RESPONSES = {
+  '冬季护肤保湿': '根据你的肤质和需求，我从小红书几万篇真实反馈里筛了几款冬天保湿好物，每一款都是姐妹们的真爱单品。来，一个个划着看看，遇到心动的右滑收下 ✨',
+  '居家香氛日用': '帮你挑了几款口碑超好的居家香氛，都是小红书姐妹们回购最多的！每款都帮你标了适合什么场景用，来划划看有没有对味的 🕯️',
+  '洗护发质修复': '针对你的发质状况，从真实测评里选了几款修护效果最好的。从平价到专业线都有，来挨个看看哪个适合你 💇‍♀️'
+};
+const MOCK_RERECOMMEND = '换了一批风格不太一样的给你！这次选了几款之前没推过的，说不定有惊喜，来看看 ✨';
+const MOCK_GENERIC = '嗯嗯，了解了～如果有其他想找的好物，随时告诉我就好 ✨';
+
+function mockStreamAPI(text, bubbleEl, onDone){
+  let i=0;const tkEl=document.getElementById('tkCount');
+  if(tkEl)tkEl.textContent='演示模式';
+  const interval=setInterval(()=>{
+    if(i>=text.length){clearInterval(interval);history.push({role:'assistant',content:text});if(onDone)onDone(text);return;}
+    i+=1+Math.floor(Math.random()*2);if(i>text.length)i=text.length;
+    bubbleEl.innerHTML=esc(text.slice(0,i)).replace(/\n/g,'<br>');scrollBot();
+  },35);
+}
+
+/* 产品图片渲染辅助 */
+function prodImgHtml(p, emojiSize){
+  if(p.img) return '<img class="prod-img" src="'+p.img+'" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'\'" loading="lazy"><span style="font-size:'+(emojiSize||48)+'px;position:relative;z-index:1;display:none">'+(p.icon||'🧴')+'</span>';
+  return '<span style="font-size:'+(emojiSize||48)+'px;position:relative;z-index:1">'+(p.icon||'🧴')+'</span>';
+}
+
+/* ===================== 状态 ===================== */
+let state = 'idle';
+let curKey = '', curVibe = null, curTier = 'mid';
+let traitSelections = {};
+let userSkinType = '';
+let history = [{ role:'system', content:'你是"点点"，小红书AI购物助手。你正在服务一位注重护肤和生活品质的年轻女生。风格亲切自然，像一个懂她的好朋友给建议。简洁有力，可用少量emoji，不要用markdown格式。理解她对「好皮肤」「生活氛围感」「精致日常」的追求，推荐时注重真实口碑和使用体验。' }];
+
+let swipeCards = [], swipeIdx = 0, swipeResults = [];
+let shownTiers = new Set();
+let cardStackEl = null;
+let touchStartX = 0, touchStartY = 0, touchDirLocked = false, touchIsH = false;
+
+/* ===================== DOM utils ===================== */
+const chat = document.getElementById('chat');
+const msgInput = document.getElementById('msgInput');
+function mk(tag,cls){const e=document.createElement(tag);if(cls)e.className=cls;return e;}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function scrollBot(){requestAnimationFrame(()=>chat.scrollTop=chat.scrollHeight);}
+function toggleSend(){
+  const has=msgInput.value.trim().length>0;
+  document.getElementById('sendBtn').classList.toggle('on',has);
+  document.getElementById('camBtn').style.display=has?'none':'flex';
+}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+
+function addUserBubble(text){
+  const r=mk('div','row user');
+  r.innerHTML=`<div class="mcont"><div class="bubble">${esc(text)}</div></div>`;
+  chat.appendChild(r);scrollBot();
+}
+function addBotRow(extraHtml='',bubbleText=''){
+  const r=mk('div','row bot');
+  r.innerHTML=`<div class="av2"><img src="${BOT_AV}" alt=""></div><div class="mcont"><div class="bubble">${esc(bubbleText)}</div>${extraHtml}</div>`;
+  chat.appendChild(r);scrollBot();return r;
+}
+function addTypingRow(){
+  const r=mk('div','row bot');
+  r.innerHTML=`<div class="av2"><img src="${BOT_AV}" alt=""></div><div class="mcont"><div class="bubble"><div class="typing"><div class="d"></div><div class="d"></div><div class="d"></div></div></div></div>`;
+  chat.appendChild(r);scrollBot();return r;
+}
+
+/* ===================== 流式 API ===================== */
+async function streamAPI(prompt,bubbleEl,onDone,mockFallback){
+  // 离线模式：直接使用预设回复，无需 API
+  if(OFFLINE_MODE || !API.url){
+    const mt=mockFallback||MOCK_GENERIC;
+    history.push({role:'user',content:prompt});
+    mockStreamAPI(mt,bubbleEl,onDone);
+    return;
+  }
+  let full='',chars=0;
+  const tkEl=document.getElementById('tkCount');
+  if(tkEl)tkEl.textContent='生成中…';
+  history.push({role:'user',content:prompt});
+  try{
+    const res=await fetch(API.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${API.token}`},body:JSON.stringify({model:API.model,messages:history,stream:true,max_tokens:400,temperature:0.85})});
+    if(!res.ok)throw new Error(res.status);
+    const reader=res.body.getReader();const dec=new TextDecoder();
+    while(true){
+      const{done,value}=await reader.read();if(done)break;
+      for(const line of dec.decode(value,{stream:true}).split('\n')){
+        if(!line.startsWith('data: '))continue;const d=line.slice(6).trim();if(d==='[DONE]')break;
+        try{const delta=JSON.parse(d).choices?.[0]?.delta?.content||'';if(delta){full+=delta;chars+=delta.length;bubbleEl.innerHTML=esc(full).replace(/\n/g,'<br>');scrollBot();if(tkEl)tkEl.textContent=`${chars} chars`;}}catch(e){}
+      }
+    }
+    if(tkEl)tkEl.textContent=`${chars} chars`;
+    history.push({role:'assistant',content:full});if(onDone)onDone(full);
+  }catch(err){const mt=mockFallback||MOCK_GENERIC;mockStreamAPI(mt,bubbleEl,onDone);}
+}
+
+/* ===================== 欢迎页 ===================== */
+function initWelcome(){
+  const r=addBotRow('','Hi~ 我是点点\n已同步你的小红书，看到你最近在关注冬季护肤和居家好物。\n\n告诉我想买什么，帮你从百万篇真实体验里找到最适合你的');
+  r.querySelector('.bubble').innerHTML=r.querySelector('.bubble').innerHTML.replace(/\n/g,'<br>');
+  const queries=[
+    {text:'冬天皮肤太干了，想买保湿面霜',sub:'你收藏了5篇冬季护肤保湿面霜测评',key:'冬季护肤保湿'},
+    {text:'想让家里变得香香的，求推荐香氛',sub:'你收藏了「提升幸福感的家居好物」合集',key:'居家香氛日用'},
+    {text:'烫染后头发好毛躁，想买护发产品',sub:'你点赞了「烫染后头发像稻草怎么救」',key:'洗护发质修复'},
+  ];
+  const wl=mk('div','wq-list');wl.id='welcomeQueryList';
+  queries.forEach(q=>{
+    const item=mk('div','wq');
+    item.innerHTML=`<div style="flex:1"><div class="wq-text">${q.text}</div><div class="wq-sub">${q.sub}</div></div><span class="wq-arrow">›</span>`;
+    item.onclick=()=>{if(state!=='idle')return;onQueryClick(q.text,q.key);};
+    wl.appendChild(item);
+  });
+  r.querySelector('.mcont').appendChild(wl);scrollBot();
+}
+
+/* ===================== Step 1: 画像扫描 ===================== */
+function onQueryClick(text,key){
+  state='loading';curKey=key;traitSelections={};shownTiers=new Set();userSkinType='';
+  const wqList=document.getElementById('welcomeQueryList');
+  if(wqList){wqList.classList.add('hiding');setTimeout(()=>wqList.remove(),400);}
+  addUserBubble(text);
+  const loadRow=mk('div','row bot loading-row');loadRow.style.maxHeight='200px';
+  loadRow.innerHTML=`<div class="av2"><img src="${BOT_AV}" alt=""></div><div class="mcont"><div class="bubble" id="loadBubble"><div style="font-size:13px;color:#999;margin-bottom:8px">正在挖掘你的生活爱好…</div><div id="scanItems"></div><div class="scan-done" id="scanDone">✓ 了解完毕，帮你锁定方向中</div></div></div>`;
+  chat.appendChild(loadRow);scrollBot();
+  const scanEl=document.getElementById('scanItems'),scanDoneEl=document.getElementById('scanDone');
+  const items=PROFILE[key];let idx=0;
+  function showNext(){
+    if(idx>=items.length){setTimeout(()=>{scanDoneEl.classList.add('show');setTimeout(()=>{loadRow.classList.add('collapse');setTimeout(()=>{loadRow.remove();showVibes();},500);},800);},300);return;}
+    const it=mk('div','scan-item');it.innerHTML=`<span>${items[idx].icon}</span><span>${items[idx].text}</span>`;
+    scanEl.appendChild(it);setTimeout(()=>it.classList.add('show'),30);idx++;setTimeout(showNext,420);
+  }
+  setTimeout(showNext,400);
+}
+
+/* ===================== Step 2: 场景卡片（方案B） ===================== */
+function showVibes(){
+  state='vibes';const vibes=VIBES[curKey];
+  const r=mk('div','row bot');
+  r.innerHTML=`<div class="av2"><img src="${BOT_AV}" alt=""></div><div class="mcont"><div class="bubble">好，帮你想了几个常见的场景，选一个最符合你的情况 👇</div></div>`;
+  chat.appendChild(r);
+  const scroll=mk('div','vibe-scroll');
+  vibes.forEach((v,i)=>{
+    const card=mk('div','vibe-card');
+    card.innerHTML=`
+      <div class="vibe-img-wrap" style="background:${v.gradient}">
+        <span class="vibe-icon">${v.icon}</span>
+        <div class="grad"></div>
+        <div class="vibe-label"><span class="vt">${v.title}</span></div>
+      </div>
+      <div class="vibe-body">
+        <div class="vibe-desc">${v.desc}</div>
+        <div class="vibe-notes">${v.notes}篇笔记</div>
+      </div>`;
+    card.onclick=()=>onVibeSelect(i);
+    scroll.appendChild(card);
+  });
+  r.querySelector('.mcont').appendChild(scroll);
+  chat.appendChild(r);scrollBot();
+}
+
+function onVibeSelect(idx){
+  if(state!=='vibes')return;
+  curVibe=VIBES[curKey][idx];curTier=curVibe.tier;
+  document.querySelectorAll('.vibe-card').forEach((c,i)=>{c.classList.toggle('selected',i===idx);c.classList.toggle('dimmed',i!==idx);});
+  addUserBubble(curVibe.title);traitSelections={};state='traits';
+  setTimeout(()=>showTraitPanel(),500);
+}
+
+/* ===================== Step 3: 需求面板 ===================== */
+function showTraitPanel(){
+  const traits=TRAITS[curKey];
+  const r=mk('div','row bot');
+  r.innerHTML=`<div class="av2"><img src="${BOT_AV}" alt=""></div><div class="mcont"><div class="bubble">了解了！帮你细化一下需求，选完直接帮你找 👇</div></div>`;
+  chat.appendChild(r);
+  const panel=mk('div','trait-panel');
+  traits.forEach((trait)=>{
+    const sec=mk('div','trait-section');
+    sec.innerHTML=`<div class="trait-dim-title"><span class="dim-dot"></span>${trait.dim}</div>`;
+    const chips=mk('div','chips');chips.dataset.dim=trait.dim;
+    trait.opts.forEach((opt,optIdx)=>{
+      const ch=mk('div','chip');ch.textContent=opt;
+      ch.onclick=()=>onPanelChipClick(ch,chips,trait,optIdx);
+      chips.appendChild(ch);
+    });
+    sec.appendChild(chips);panel.appendChild(sec);
+  });
+  const extra=mk('div','trait-extra');
+  extra.innerHTML=`<div class="trait-extra-label">还有其他想法？告诉点点（选填）</div><textarea class="trait-input" id="traitExtraInput" placeholder="比如：对酒精过敏、想要无香精的、预算有限…"></textarea>`;
+  panel.appendChild(extra);
+  const submitBtn=mk('button','trait-submit');submitBtn.id='traitSubmitBtn';submitBtn.textContent='帮我找';
+  submitBtn.onclick=()=>onTraitPanelSubmit();panel.appendChild(submitBtn);
+  r.querySelector('.mcont').appendChild(panel);scrollBot();
+}
+
+function onPanelChipClick(chipEl,chipsContainer,trait,optIdx){
+  chipsContainer.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+  chipEl.classList.add('selected');
+  traitSelections[trait.dim]={value:chipEl.textContent,optIdx};
+  if(trait.tiers)curTier=trait.tiers[optIdx]||'mid';
+  // 追踪肤质/场景/发质类型（第一个维度）
+  const firstDim=TRAITS[curKey][0].dim;
+  if(trait.dim===firstDim) userSkinType=chipEl.textContent;
+}
+
+function onTraitPanelSubmit(){
+  if(state!=='traits')return;
+  const traits=TRAITS[curKey];const extraText=(document.getElementById('traitExtraInput')?.value||'').trim();
+  const parts=[];traits.forEach(t=>{if(traitSelections[t.dim])parts.push(traitSelections[t.dim].value);});
+  if(extraText)parts.push(extraText);
+  addUserBubble(parts.length?parts.join(' · '):'快速推荐');
+  document.querySelectorAll('.trait-panel .chip').forEach(c=>{c.style.pointerEvents='none';});
+  const submitBtn=document.getElementById('traitSubmitBtn');if(submitBtn){submitBtn.disabled=true;submitBtn.textContent='已提交';}
+  const inputEl=document.getElementById('traitExtraInput');if(inputEl)inputEl.disabled=true;
+  showResults(extraText);
+}
+
+/* ===================== Step 4: 推荐结果 ===================== */
+function showResults(extraText){
+  state='results';
+  const selectionsText=Object.entries(traitSelections).map(([dim,s])=>`${dim}：${s.value}`).join('，');
+  const extraPart=extraText?`，用户还提到：${extraText}`:'';
+  const tyRow=addTypingRow();const bubble=tyRow.querySelector('.bubble');
+  const prompt=`用户在找${curKey}，选择了「${curVibe.title}」这个场景。具体需求是：${selectionsText}${extraPart}。用2-3句话以点点的语气自然引出商品推荐，语气亲切像朋友聊天，提到你根据ta的需求从小红书真实反馈里精选了几款，让ta挨个划一划看看。结尾不用列商品名。`;
+  streamAPI(prompt,bubble,()=>{showCardStack(tyRow);},MOCK_RESPONSES[curKey]);
+}
+
+
+/* ===================== Step 5: 滑卡系统（含翻转） ===================== */
+function getUserFitBadge(p){
+  if(!p.skinFit||!userSkinType) return {cls:'good',text:'适合你'};
+  const fit=p.skinFit.find(f=>userSkinType.includes(f.type));
+  if(!fit) return {cls:'good',text:'适合你'};
+  return {cls:fit.level,text:fit.level==='good'?'✓ 适合你':fit.level==='ok'?'⚠ 可以用·注意':'⚠ 需谨慎'};
+}
+
+function showCardStack(afterRow){
+  const prods=(PRODUCTS[curKey]?.[curTier]||PRODUCTS[curKey]?.mid||[]).slice(0,4);
+  shownTiers.add(curTier);swipeCards=prods;swipeIdx=0;swipeResults=[];state='swiping';
+  const stackWrap=mk('div','card-stack-wrap');
+  stackWrap.innerHTML=`<div class="swipe-counter" id="swipeCounter">1 / ${prods.length}</div>`;
+  const stack=mk('div','card-stack');stack.id='cardStack';cardStackEl=stack;
+  const rankLabels=['TOP 1 · 最适合你','TOP 2','TOP 3','TOP 4'];
+  const avColors=['#43b883','#f0a862','#7eb8da','#d4a0d0'];
+
+  prods.forEach((p,i)=>{
+    const card=mk('div','swipe-card');card.dataset.idx=i;
+    /* 背面 */
+    const ingListHtml=(p.ingredients||[]).map(ing=>`<div class="ing-item"><span class="ing-name">${ing.name}</span><span class="ing-effect">${ing.effect}</span></div>`).join('');
+    const fitListHtml=(p.skinFit||[]).map(f=>{
+      const hl=userSkinType&&userSkinType.includes(f.type)?'highlighted':'';
+      const star=hl?'★ ':'';
+      const cls=f.level==='good'?'fit-good':f.level==='ok'?'fit-ok':'fit-caution';
+      return`<div class="fit-item ${hl}"><span class="fit-type ${cls}">${star}${f.type}</span><span class="fit-note">${f.note}</span></div>`;
+    }).join('');
+    const buyUrl=`https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(p.name)}&type=51`;
+    card.innerHTML=`
+      <div class="card-inner">
+        <div class="swipe-card-front">
+          <div class="swipe-card-img-wrap" style="background:${p.gradient}">
+            ${prodImgHtml(p,48)}
+            <div class="swipe-card-rank">${rankLabels[i]}</div>
+            <button class="card-buy-btn" onclick="window.open('${buyUrl}','_blank')">🛒 购买</button>
+            <div class="swipe-overlay like-overlay">感兴趣</div>
+            <div class="swipe-overlay pass-overlay">不太对</div>
+          </div>
+          <div class="swipe-card-body">
+            <div class="swipe-card-name">${p.name}</div>
+            <div class="swipe-card-features">${(p.features||[]).map(f=>'<div class="swipe-feat"><span class="swipe-feat-icon">'+f.slice(0,2)+'</span><span class="swipe-feat-text">\u201c'+f.slice(2).trim()+'\u201d</span></div>').join('')}</div>
+            <div class="swipe-card-meta"><span class="swipe-card-price"><span class="y">¥</span>${p.price}</span></div>
+          </div>
+          <div class="swipe-card-spacer"></div>
+          <div class="detail-toggle" onclick="flipCard(this)">🔬 查看成分详情 ›</div>
+          <div class="swipe-actions">
+            <button class="swipe-btn pass-btn">✕ 不太对</button>
+            <button class="swipe-btn like-btn">感兴趣 ♡</button>
+          </div>
+        </div>
+        <div class="swipe-card-back">
+          <div class="back-section-grow">
+            <div class="back-header"><div class="back-title">🔬 ${p.name}</div></div>
+            <div class="back-section"><div class="back-section-title">🧪 核心成分</div><div class="ing-list">${ingListHtml}</div></div>
+            <div class="back-section"><div class="back-section-title">⚡ 肤质适配</div><div class="fit-list">${fitListHtml}</div></div>
+          </div>
+          <div class="detail-toggle" onclick="flipCard(this)" style="background:#f5f5f5;border-color:#e0e0e0;color:#888;">‹ 返回推荐卡</div>
+          <div class="swipe-actions">
+            <button class="swipe-btn pass-btn">✕ 不太对</button>
+            <button class="swipe-btn like-btn">感兴趣 ♡</button>
+          </div>
+        </div>
+      </div>`;
+    stack.appendChild(card);
+  });
+  stackWrap.appendChild(stack);afterRow.querySelector('.mcont').appendChild(stackWrap);
+  updateStackPositions();setupStackInteraction(stack);scrollBot();
+}
+
+function flipCard(btn){
+  const card=btn.closest('.swipe-card');
+  if(!card)return;card.classList.toggle('flipped');scrollBot();
+}
+
+function updateStackPositions(){
+  const allCards=cardStackEl.querySelectorAll('.swipe-card');let visIdx=0;
+  for(let i=0;i<allCards.length;i++){
+    if(i<swipeIdx)continue;const card=allCards[i];
+    card.style.zIndex=10-visIdx;card.style.pointerEvents=visIdx===0?'auto':'none';
+    if(visIdx===0){card.style.transform='';card.style.opacity='1';}
+    else{card.style.transform=`scale(${1-visIdx*0.05}) translateY(${visIdx*10}px)`;card.style.opacity=visIdx>2?'0':String(1-visIdx*0.15);}
+    visIdx++;
+  }
+}
+
+function getCurrentSwipeCard(){return cardStackEl?.querySelectorAll('.swipe-card')[swipeIdx]||null;}
+
+function performSwipe(liked){
+  const card=getCurrentSwipeCard();if(!card)return;
+  // 如果在背面，先翻回正面
+  if(card.classList.contains('flipped'))card.classList.remove('flipped');
+  swipeResults.push({product:swipeCards[swipeIdx],liked});
+  card.style.transition='all 0.45s cubic-bezier(.22,1,.36,1)';
+  card.classList.add(liked?'exit-right':'exit-left');card.style.pointerEvents='none';
+  swipeIdx++;
+  const counter=document.getElementById('swipeCounter');
+  if(counter)counter.textContent=`${Math.min(swipeIdx+1,swipeCards.length)} / ${swipeCards.length}`;
+  setTimeout(()=>{updateStackPositions();if(swipeIdx>=swipeCards.length)setTimeout(()=>onAllSwiped(),350);},120);
+  scrollBot();
+}
+
+/* ===================== 交互绑定 ===================== */
+function setupStackInteraction(stackEl){
+  stackEl.addEventListener('click',(e)=>{
+    const btn=e.target.closest('.swipe-btn');
+    if(!btn||state!=='swiping')return;
+    performSwipe(btn.classList.contains('like-btn'));
+  });
+  stackEl.addEventListener('touchstart',onTouchStart,{passive:true});
+  stackEl.addEventListener('touchmove',onTouchMove,{passive:false});
+  stackEl.addEventListener('touchend',onTouchEnd,{passive:true});
+  stackEl.addEventListener('mousedown',onMouseDown);
+}
+
+function onTouchStart(e){
+  if(e.target.closest('.swipe-btn')||e.target.closest('.detail-toggle')||e.target.closest('.card-buy-btn')||state!=='swiping')return;
+  const card=getCurrentSwipeCard();if(card&&card.classList.contains('flipped'))return;
+  touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY;touchDirLocked=false;touchIsH=false;
+  if(card)card.style.transition='none';
+}
+function onTouchMove(e){
+  if(state!=='swiping')return;const card=getCurrentSwipeCard();if(!card||card.classList.contains('flipped'))return;
+  const dx=e.touches[0].clientX-touchStartX,dy=e.touches[0].clientY-touchStartY;
+  if(!touchDirLocked&&(Math.abs(dx)>8||Math.abs(dy)>8)){touchDirLocked=true;touchIsH=Math.abs(dx)>Math.abs(dy);}
+  if(!touchDirLocked||!touchIsH)return;e.preventDefault();
+  card.style.transform=`translateX(${dx}px) rotate(${dx*0.06}deg)`;
+  const lo=card.querySelector('.like-overlay'),po=card.querySelector('.pass-overlay');
+  if(lo)lo.style.opacity=Math.max(0,Math.min(dx/100,1));if(po)po.style.opacity=Math.max(0,Math.min(-dx/100,1));
+}
+function onTouchEnd(e){
+  if(state!=='swiping'||!touchIsH)return;const card=getCurrentSwipeCard();if(!card||card.classList.contains('flipped'))return;
+  const dx=e.changedTouches[0].clientX-touchStartX;card.style.transition='all 0.4s cubic-bezier(.22,1,.36,1)';
+  if(dx>80)performSwipe(true);else if(dx<-80)performSwipe(false);
+  else{card.style.transform='';const lo=card.querySelector('.like-overlay'),po=card.querySelector('.pass-overlay');if(lo)lo.style.opacity=0;if(po)po.style.opacity=0;}
+}
+function onMouseDown(e){
+  if(e.target.closest('.swipe-btn')||e.target.closest('.detail-toggle')||e.target.closest('.card-buy-btn')||state!=='swiping')return;
+  const card=getCurrentSwipeCard();if(!card||card.classList.contains('flipped'))return;
+  const startX=e.clientX;card.style.transition='none';
+  const onMove=(me)=>{const dx=me.clientX-startX;card.style.transform=`translateX(${dx}px) rotate(${dx*0.06}deg)`;const lo=card.querySelector('.like-overlay'),po=card.querySelector('.pass-overlay');if(lo)lo.style.opacity=Math.max(0,Math.min(dx/100,1));if(po)po.style.opacity=Math.max(0,Math.min(-dx/100,1));};
+  const onUp=(me)=>{document.removeEventListener('mousemove',onMove);document.removeEventListener('mouseup',onUp);const dx=me.clientX-startX;card.style.transition='all 0.4s cubic-bezier(.22,1,.36,1)';if(dx>80)performSwipe(true);else if(dx<-80)performSwipe(false);else{card.style.transform='';const lo=card.querySelector('.like-overlay'),po=card.querySelector('.pass-overlay');if(lo)lo.style.opacity=0;if(po)po.style.opacity=0;}};
+  document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
+}
+
+/* ===================== 对比工具函数 ===================== */
+function parseNotes(s){if(!s)return 0;s=String(s);if(s.includes('w'))return parseFloat(s)*10000;if(s.includes('k'))return parseFloat(s)*1000;return parseFloat(s)||0;}
+function getFitLevel(p){
+  if(!p.skinFit||!userSkinType)return'good';
+  const fit=p.skinFit.find(f=>userSkinType.includes(f.type));
+  return fit?fit.level:'good';
+}
+function getFitNote(p){
+  if(!p.skinFit||!userSkinType)return'适合你';
+  const fit=p.skinFit.find(f=>userSkinType.includes(f.type));
+  return fit?fit.note:'适合你';
+}
+function getFitScore(p){const l=getFitLevel(p);return l==='good'?5:l==='ok'?3:1;}
+
+/* 通用表格对比（传入产品数组） */
+function buildCompareTable(prods){
+  if(prods.length<2)return'';
+  const maxPrice=Math.max(...prods.map(p=>p.price));
+  const minPrice=Math.min(...prods.map(p=>p.price));
+  const maxNotes=Math.max(...prods.map(p=>parseNotes(p.notes)));
+
+  /* 找综合最佳 */
+  const scored=prods.map((p,i)=>{
+    let s=0;
+    s+=getFitScore(p)*3;
+    s+=(1-p.price/maxPrice)*2;
+    s+=parseNotes(p.notes)/maxNotes;
+    return{p,i,s};
+  }).sort((a,b)=>b.s-a.s);
+  const bestIdx=scored[0].i;
+
+  /* 表头 */
+  let hdr='<tr><th></th>';
+  prods.forEach((p,i)=>{
+    const short=p.name.replace(/\s*\d+\s*(ml|g|片).*/i,'').slice(0,6);
+    const cls=i===bestIdx?'cmp-best-th':'';
+    const url=`https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(p.name)}&type=51`;
+    hdr+=`<th class="${cls}"><a class="cmp-th-link" href="${url}" target="_blank">${short}<span class="cmp-link-icon">↗</span></a><span class="cmp-hd-price">¥${p.price}</span></th>`;
+  });
+  hdr+='</tr>';
+
+  /* 价格行 */
+  let priceRow='<tr><td>💰 价格</td>';
+  prods.forEach((p,i)=>{
+    const cls=i===bestIdx?'cmp-best-col':'';
+    const tag=p.price===minPrice?'<div style="font-size:9px;color:#43b883;margin-top:2px">最低价 👑</div>':'';
+    priceRow+=`<td class="${cls}"><b style="font-size:14px;color:#333">¥${p.price}</b>${tag}</td>`;
+  });
+  priceRow+='</tr>';
+
+  /* 适配行 */
+  let fitRow='<tr><td>⚡ 适配</td>';
+  prods.forEach((p,i)=>{
+    const level=getFitLevel(p);const note=getFitNote(p);
+    const cls=i===bestIdx?'cmp-best-col':'';
+    const dotCls=level==='good'?'cmp-good':level==='ok'?'cmp-ok':'cmp-caution';
+    const icon=level==='good'?'✓':level==='ok'?'⚠':'✕';
+    fitRow+=`<td class="${cls}"><span class="cmp-fit-dot ${dotCls}">${icon}</span><div style="font-size:10px;color:#888;margin-top:3px;line-height:1.3">${note}</div></td>`;
+  });
+  fitRow+='</tr>';
+
+  /* 成分行 */
+  let ingRow='<tr><td>🧪 成分</td>';
+  prods.forEach((p,i)=>{
+    const cls=i===bestIdx?'cmp-best-col':'';
+    const ings=(p.ingredients||[]).slice(0,3).map(ing=>`<span class="cmp-ing">${ing.name}</span>`).join('');
+    ingRow+=`<td class="${cls}"><div class="cmp-ing-cell">${ings}</div></td>`;
+  });
+  ingRow+='</tr>';
+
+  /* 综合推荐 */
+  const best=scored[0];
+  const reasons=[];
+  if(getFitLevel(best.p)==='good')reasons.push('成分最匹配你的'+(userSkinType||'需求'));
+  if(best.p.price===minPrice)reasons.push('价格最友好');
+  if(!reasons.length)reasons.push('综合评分最高');
+  const verdictHtml=`<div class="compare-verdict"><div class="compare-verdict-title">🏆 点点推荐：${best.p.name.replace(/\s*\d+\s*(ml|g|片).*/i,'')}</div><div class="compare-verdict-text">${reasons.join('，')}，最适合你当下的需求。</div></div>`;
+
+  return`<div class="compare-table-wrap"><table class="cmp-tbl"><thead>${hdr}</thead><tbody>${priceRow}${fitRow}${ingRow}</tbody></table></div>${verdictHtml}`;
+}
+
+function buildComparePanel(liked){
+  if(liked.length<2)return'';
+  const prods=liked.map(r=>r.product);
+  return`<div class="compare-panel"><div class="compare-title">📊 帮你对比一下</div>${buildCompareTable(prods)}</div>`;
+}
+
+/* ===================== 市集对比 ===================== */
+let feedCompareList=[];
+let feedAllProds=[];
+
+function toggleFeedCompare(idx,btnEl){
+  const p=feedAllProds[idx];
+  const existIdx=feedCompareList.findIndex(c=>c.name===p.name);
+  if(existIdx>=0){
+    feedCompareList.splice(existIdx,1);
+    btnEl.classList.remove('active');
+    btnEl.textContent='+ 对比';
+  }else{
+    if(feedCompareList.length>=4){return;}
+    feedCompareList.push(p);
+    btnEl.classList.add('active');
+    btnEl.textContent='✓ 已选';
+  }
+  updateFeedCmpBar();
+}
+
+function updateFeedCmpBar(){
+  const bar=document.getElementById('feedCmpBar');
+  const avs=document.getElementById('feedCmpAvatars');
+  const cnt=document.getElementById('feedCmpCount');
+  if(feedCompareList.length<2){bar.classList.remove('show');return;}
+  bar.classList.add('show');
+  cnt.textContent=feedCompareList.length;
+  avs.innerHTML=feedCompareList.map(p=>`<div class="feed-cmp-av" style="background:${p.gradient}">${p.icon||'🧴'}</div>`).join('');
+}
+
+function showFeedCompare(){
+  if(feedCompareList.length<2)return;
+  const content=document.getElementById('cmpModalContent');
+  content.innerHTML=buildCompareTable(feedCompareList);
+  document.getElementById('cmpModal').classList.add('show');
+}
+function closeCmpModal(){document.getElementById('cmpModal').classList.remove('show');}
+
+/* ===================== 滑卡完成汇总 ===================== */
+function onAllSwiped(){
+  const liked=swipeResults.filter(r=>r.liked),passed=swipeResults.filter(r=>!r.liked);
+  if(cardStackEl&&cardStackEl.parentElement)cardStackEl.parentElement.style.display='none';
+  state='done';
+  if(liked.length>0){
+    const likedN=liked.length;
+    const r=addBotRow('',`你对 ${likedN} 款感兴趣！帮你对比看看：`);
+    let html='';
+    /* 只对比感兴趣的产品 */
+    const likedProds=liked.map(r=>r.product);
+    if(likedProds.length>=2){
+      html+=`<div class="compare-panel"><div class="compare-title">📊 ${likedN} 款心仪产品对比</div>${buildCompareTable(likedProds)}</div>`;
+    }
+    html+=`<div class="market-btn" onclick="openFeed()">去小红书逛逛并比较 →</div>`;
+    if(passed.length>0)html+=`<div style="font-size:12px;color:#bbb;text-align:center;margin-top:16px">对其他不太满意？</div><div class="retry-actions"><button class="retry-btn" onclick="reRecommend()">再来一波</button><button class="retry-btn" onclick="resetToVibes()">换个方向重选</button></div>`;
+    r.querySelector('.mcont').insertAdjacentHTML('beforeend',html);scrollBot();
+  }else{
+    const r=addBotRow('','看来这批不太对味～别担心，我们再试试');
+    r.querySelector('.mcont').insertAdjacentHTML('beforeend',`<div class="retry-actions"><button class="retry-btn" onclick="reRecommend()">再来一波</button><button class="retry-btn primary" onclick="resetToVibes()">换个方向重选</button></div>`);scrollBot();
+  }
+}
+
+/* ===================== 再来一波 / 换方向 ===================== */
+function reRecommend(){
+  const tierOrder=['mid','low','high'];const nextTier=tierOrder.find(t=>!shownTiers.has(t));
+  if(!nextTier){const r=addBotRow('','这个品类的推荐都看过了，去市集逛逛也许有新发现～');const m=mk('div','market-btn');m.innerHTML='去小红书逛逛并比较 →';m.onclick=()=>openFeed();r.querySelector('.mcont').appendChild(m);scrollBot();return;}
+  curTier=nextTier;state='results';addUserBubble('再来一波');
+  const tyRow=addTypingRow();const bubble=tyRow.querySelector('.bubble');
+  const likedNames=swipeResults.filter(r=>r.liked).map(r=>r.product.name).join('、');
+  const passedNames=swipeResults.filter(r=>!r.liked).map(r=>r.product.name).join('、');
+  const prompt=`用户在找${curKey}${passedNames?`，之前不太满意的有：${passedNames}`:''}${likedNames?`，ta喜欢的类型参考：${likedNames}`:''}。现在换了一批新的来推荐。用1-2句话以点点语气轻松引出，不要列商品名。`;
+  streamAPI(prompt,bubble,()=>{showCardStack(tyRow);},MOCK_RERECOMMEND);
+}
+function resetToVibes(){
+  curVibe=null;traitSelections={};shownTiers=new Set();swipeResults=[];userSkinType='';
+  addUserBubble('换个方向重选');setTimeout(()=>{addBotRow('','没问题！换个方向再来～');setTimeout(()=>showVibes(),300);},300);
+}
+
+/* ===================== 市集 Feed ===================== */
+function openFeed(){
+  const grid=document.getElementById('waterfall');grid.innerHTML='';
+  feedAllProds=[];const tiers=['low','mid','high'];
+  tiers.forEach(t=>{(PRODUCTS[curKey]?.[t]||[]).forEach(p=>feedAllProds.push(p));});
+  feedAllProds.sort(()=>Math.random()-0.5);
+  /* 预填之前感兴趣的产品到对比列表 */
+  feedCompareList=swipeResults.filter(r=>r.liked).map(r=>r.product).slice(0,4);
+  const heights=[120,150,130,160,140,145,135,155,125,148,138,142];
+  feedAllProds.forEach((p,i)=>{
+    const item=mk('div','feed-item');
+    const h=heights[i%heights.length];
+    const isInCmp=feedCompareList.some(c=>c.name===p.name);
+    item.innerHTML=`
+      <div class="feed-item-img" style="height:${h}px;background:${p.gradient}">${prodImgHtml(p,32)}</div>
+      <div class="feed-item-body">
+        <div class="feed-item-name">${p.name}</div>
+        <div class="feed-item-price"><span class="y">¥</span>${p.price}</div>
+        <div class="feed-item-acts">
+          <span class="feed-act cmp-act ${isInCmp?'active':''}" onclick="toggleFeedCompare(${i},this)">${isInCmp?'✓ 已选':'+ 对比'}</span>
+          <span class="feed-act buy-act">购买</span>
+        </div>
+      </div>`;
+    grid.appendChild(item);
+  });
+  updateFeedCmpBar();
+  document.getElementById('feedPage').classList.add('open');
+}
+function closeFeed(){
+  document.getElementById('feedPage').classList.remove('open');
+  document.getElementById('feedCmpBar').classList.remove('show');
+  closeCmpModal();
+}
+
+/* ===================== 自由聊天 ===================== */
+function getKey(t){
+  const s=t.toLowerCase();
+  if(/保湿|面霜|护肤|干燥|补水|面膜|精华|乳液|冬天.*皮肤|换季|起皮|卡粉/.test(s))return'冬季护肤保湿';
+  if(/香氛|香薰|蜡烛|扩香|精油|家.*香|留香|除味|助眠.*香/.test(s))return'居家香氛日用';
+  if(/洗发|护发|发膜|头发|发质|毛躁|分叉|控油.*头|烫染|发油/.test(s))return'洗护发质修复';
+  return'';
+}
+function sendMessage(){
+  const text=msgInput.value.trim();if(!text)return;
+  msgInput.value='';toggleSend();
+  const key=getKey(text);
+  if(key&&state==='idle'){onQueryClick(text,key);return;}
+  if(state!=='idle'&&state!=='done'){addUserBubble(text);const tyRow=addTypingRow();const bubble=tyRow.querySelector('.bubble');streamAPI(text,bubble,()=>{});return;}
+  addUserBubble(text);
+  if(key){onQueryClick(text,key);return;}
+  const tyRow=addTypingRow();const bubble=tyRow.querySelector('.bubble');
+  streamAPI(text,bubble,()=>{});
+}
+
+/* ===================== 初始化 ===================== */
+initWelcome();
+</script>
+</body>
+</html>
